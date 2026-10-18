@@ -1,6 +1,8 @@
 # MulleUIOS
 
-#### 🛸 MulleUIOS provides platform/OS specifications
+Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.
+
+#### Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.
 
 
 This project is the entry point that binds a window system, graphics context
@@ -161,43 +163,22 @@ The `LD_LIBRARY_PATH` will ensure the debug drivers are found during runtime.
 
 ## Add
 
-
-
-
-
-### Add MulleUIOS as a cmake subproject
-
-In your code include its header:
-
-``` c
-#include <MulleUIOS/MulleUIOS.h>
-```
-
-Add MulleUIOS and dependencies as git submodules and link against
-them:
-
-``` bash
-git submodule add -f --name "MulleUIOS" \
-                        "https://github.com/MulleUI/MulleUIOS" \
-                        "stash/MulleUIOS"
-git submodule update --init --recursive
-```
-
-``` cmake
-include_directories( SYSTEM "${CMAKE_BINARY_DIR}/include")
-
-add_subdirectory( stash/)
-add_subdirectory( stash/MulleUIOS)
-
-target_link_libraries( ${PROJECT_NAME} PUBLIC )
-target_link_libraries( ${PROJECT_NAME} PUBLIC MulleUIOS)
-```
-
-Or let [mulle-sde](//github.com/mulle-sde) do it:
+Use [mulle-sde](//github.com/mulle-sde) to add MulleUIOS to your project:
 
 ``` sh
 mulle-sde add github:MulleUI/MulleUIOS
 ```
+
+To only add the sources of MulleUIOS with dependency
+sources use [clib](https://github.com/clibs/clib):
+
+
+``` sh
+clib install --out src/MulleUI MulleUI/MulleUIOS
+```
+
+Add `-isystem src/MulleUI` to your `CFLAGS` and compile all the sources that were downloaded with your project.
+
 
 ## Install
 
@@ -208,18 +189,17 @@ mulle-sde install --prefix /usr/local \
    https://github.com/MulleUI/MulleUIOS/archive/latest.tar.gz
 ```
 
-### Legacy Installation
+### Manual Installation
 
 Install the requirements:
 
 | Requirements                                 | Description
 |----------------------------------------------|-----------------------
-| [MulleUICore](https://github.com/MulleUI/MulleUICore)             | 🌀 UI for mulle-objc - Desktop and Mobile
-| [MulleCGNanovg](https://github.com/MulleUI/MulleCGNanovg)             | 🛰️ nanovg rendering backend for MulleCG
-| [MulleCGNanovgGL](https://github.com/MulleUI/MulleCGNanovgGL)             | ☄️ OpenGL implementation of the MulleCGNanovg backend
-| [MulleCGNanovgD3D11](https://github.com/MulleUI/MulleCGNanovgD3D11)             | 🛸 Direct3D 11 implementation of the MulleCGNanovg backend (planned)
-| [MulleGLFW](https://github.com/MulleUI/MulleGLFW)             | 🌐 MulleGLFW provides platform windows and events
-| [mulle-objc-list](https://github.com/mulle-objc/mulle-objc-list)             | 📒 Lists mulle-objc runtime information contained in executables.
+| [MulleUICore](https://github.com/MulleUI/MulleUICore)             | Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.
+| [MulleCGNanovg](https://github.com/MulleUI/MulleCGNanovg)             | Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.
+| [MulleCGNanovgGL](https://github.com/MulleUI/MulleCGNanovgGL)             | Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.
+| [MulleGLFW](https://github.com/MulleUI/MulleGLFW)             | Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.
+| [mulle-objc-tools](https://github.com/mulle-objc/mulle-objc-tools)             | 📒 Lists mulle-objc runtime information contained in executables.
 
 Download the latest [tar](https://github.com/MulleUI/MulleUIOS/archive/refs/tags/latest.tar.gz) or [zip](https://github.com/MulleUI/MulleUIOS/archive/refs/tags/latest.zip) archive and unpack it.
 
