@@ -1,7 +1,5 @@
 # MulleUIOS
 
-Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.
-
 #### Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.
 
 
@@ -163,22 +161,41 @@ The `LD_LIBRARY_PATH` will ensure the debug drivers are found during runtime.
 
 ## Add
 
-Use [mulle-sde](//github.com/mulle-sde) to add MulleUIOS to your project:
+
+
+
+
+### Add MulleUIOS as a cmake subproject
+
+In your code include its header:
+
+``` c
+#include <MulleUIOS/MulleUIOS.h>
+```
+
+Add MulleUIOS and its dependencies to your `CMakeLists.txt` with
+[FetchContent](https://cmake.org/cmake/help/latest/module/FetchContent.html):
+
+``` cmake
+include( FetchContent)
+
+include_directories( SYSTEM "${CMAKE_BINARY_DIR}/include")
+
+set( MULLEUIOS_TAG "master" CACHE STRING "branch or tag to fetch MulleUIOS from")
+
+FetchContent_Declare( MULLEUIOS
+   GIT_REPOSITORY https://github.com/MulleUI/MulleUIOS.git
+   GIT_TAG        "${MULLEUIOS_TAG}")
+FetchContent_MakeAvailable( MULLEUIOS)
+
+target_link_libraries( ${PROJECT_NAME} PUBLIC MulleUIOS)
+```
+
+Or add to your mulle-sde project with:
 
 ``` sh
 mulle-sde add github:MulleUI/MulleUIOS
 ```
-
-To only add the sources of MulleUIOS with dependency
-sources use [clib](https://github.com/clibs/clib):
-
-
-``` sh
-clib install --out src/MulleUI MulleUI/MulleUIOS
-```
-
-Add `-isystem src/MulleUI` to your `CFLAGS` and compile all the sources that were downloaded with your project.
-
 
 ## Install
 
