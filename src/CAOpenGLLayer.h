@@ -45,6 +45,9 @@ typedef void   CAOpenGLLayerViewPortCallback_t( CAOpenGLLayer *layer, CGContext 
    CGRect   _scissor;
 @private
    CGRect   _previousViewPort;
+   // if set, GL state is saved on entry and restored after
+   // drawOpenGLInContext: so that the nanovg renderer sees the state it left
+   BOOL     _restoresOpenGLState;
 
    // just needed to draw a default triangle (sigh)
    unsigned int   _program;
@@ -53,6 +56,20 @@ typedef void   CAOpenGLLayerViewPortCallback_t( CAOpenGLLayer *layer, CGContext 
 }
 
 @property( assign) CAOpenGLLayerViewPortCallback_t  *viewPortDidChangeCallback;
+
+//
+// If YES, the GL state that the layer finds on entry is saved before
+// beginOpenGLWithContext: and restored after endOpenGLWithContext:.
+// drawOpenGLInContext: then sees the state that the previous nanovg
+// flush left behind, exactly as if it had not run at all.
+//
+// This is the "nanovg BOUNDARY game BOUNDARY nanovg" contract. It costs a
+// glGet* set per frame, which measured as noise (~0.02ms) on a 0.6ms
+// frame, so turn it on for anything that draws with its own pipeline.
+//
+// Default is NO, which keeps the historical behaviour.
+//
+@property( assign) BOOL   restoresOpenGLState;
 @property( readonly) CGRect                         viewPort;
 @property( readonly) CGRect                         scissor;
 
