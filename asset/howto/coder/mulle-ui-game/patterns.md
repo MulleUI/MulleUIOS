@@ -436,7 +436,17 @@ window = [UIWindow windowWithFrame:CGRectMake( 0, 0, 800, 600)
 
 Run game logic without a display by using `UIWindowStyleNoDrawing` and
 scripted input via `UIEventPlayer`. This enables CI testing and automated
-verification of game state.
+verification of game state. Read
+`mulle-sde howto cat mulle-ui-event-replay/coder` for the script format and
+null-window details.
+
+The `mulle-ui/game-developer` template's `main` includes a small replay demo:
+
+```bash
+mulle-sde run -- --replay
+```
+
+It moves the player in a square and plays a Space keypress, then terminates.
 
 ```objc
 #import "import-private.h"
@@ -460,7 +470,7 @@ int   main( int argc, char *argv[])
 
    // Script input events (timestamps in seconds)
    player = [UIEventPlayer instance];
-   [player loadScriptFromUTF8String:
+   [player loadScriptWithUTF8String:
       "0.05 mouseDown button=Left x=400 y=300\n"
       "0.10 mouseUp   button=Left x=400 y=300\n"
       "0.50 terminate\n"];

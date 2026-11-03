@@ -13,7 +13,10 @@
 #define _mulle_uio_s__export_h__
 
 
+#import "AexOSWindow.h"
 #import "CAOpenGLLayer.h"
+#import "CGCairoGraphicsContext.h"
+#import "CairoOSWindow.h"
 #import "MulleObjCDeps+MulleUIOS.h"
 
 

@@ -40,6 +40,10 @@
 
 #import "MulleUIOS.h"
 #import "import-private.h"
+#import "CairoOSWindow.h"
+#if defined( HAVE_INCLUDE_MULLE__AEX__GL) && ! defined( HAVE_IMPORT__MULLE_SDL) && ! defined( HAVE_IMPORT__MULLE_GLFW) && ! defined( HAVE_IMPORT__MULLE_CG_CAIRO)
+# import "AexOSWindow.h"
+#endif
 #ifdef HAVE_IMPORT__MULLE_GLFW
 # import <MulleCGNanovg/CGContext+nanovg.h>
 #endif
@@ -66,6 +70,12 @@ static struct
 #endif
 #ifdef HAVE_IMPORT__MULLE_SDL
    return( ClassStatic.windowClass ? ClassStatic.windowClass : [SDLOSWindow class]);
+#endif
+#ifdef HAVE_IMPORT__MULLE_CG_CAIRO
+   return( ClassStatic.windowClass ? ClassStatic.windowClass : [CairoOSWindow class]);
+#endif
+#if defined( HAVE_INCLUDE_MULLE__AEX__GL) && ! defined( HAVE_IMPORT__MULLE_SDL) && ! defined( HAVE_IMPORT__MULLE_GLFW) && ! defined( HAVE_IMPORT__MULLE_CG_CAIRO)
+   return( ClassStatic.windowClass ? ClassStatic.windowClass : [AexOSWindow class]);
 #endif
    return( ClassStatic.windowClass);
 }
@@ -94,6 +104,8 @@ static struct
    UIOSWindowGraphicsHints   hints;
 
    hints = SDLGraphicsHintsDefault;
+   if( [SDLOSWindow usesSoftwareGLES2] && [CGContext nanoVGBackend] == CG_GLES2)
+      return( SDLGraphicsHintsNone);
    switch( [CGContext nanoVGBackend])
    {
    case CG_GL3   : hints = SDLGraphicsHintsGL3;   break;

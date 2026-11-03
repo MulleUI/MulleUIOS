@@ -7,7 +7,14 @@
 
 #import "import-private.h"
 
-#ifndef HAVE_IMPORT__MULLE_GLFW
+#if defined( __has_include)
+# if __has_include( <mulle-aex-gl/gl_es2_impl.h>)
+#  include <mulle-aex-gl/gl_es2_impl.h>
+#  define HAVE_MULLE_AEX_GL 1
+# endif
+#endif
+
+#if ! defined( HAVE_IMPORT__MULLE_GLFW) && ! defined( HAVE_MULLE_AEX_GL)
 int  main( int argc, char *argv[])
 {
    return( 0);
@@ -1280,6 +1287,8 @@ void renderDemo(CGContext *context, float mx, float my, float width, float heigh
 
 
 
+#if defined( HAVE_IMPORT__MULLE_GLFW)
+
 //
 // MulleUIOS main() — GLFWOSWindow with CGContext rendering
 //
@@ -1426,4 +1435,141 @@ int   main( int argc, char *argv[])
    return( [app runApp]);
 }
 
-#endif /* HAVE_IMPORT__MULLE_GLFW */
+#elif defined( HAVE_MULLE_AEX_GL)
+
+#define KS_WIDTH   1000
+#define KS_HEIGHT  600
+
+
+@interface AexKitchenSinkOSWindow : NSObject <UIOSGraphicsContext>
+@end
+
+
+@implementation AexKitchenSinkOSWindow
+
+- (UIGraphicsBackend) backend
+{
+   return( UIGraphicsBackendGLES2);
+}
+
+
+- (NSInteger) shareID
+{
+   return( 1);
+}
+
+
+- (NSThread *) activeThread
+{
+   return( [NSThread currentThread]);
+}
+
+
+- (void) os_activateGraphicsContext
+{
+   aex_gl_es2_context_init( 32, 16, 32, KS_WIDTH, KS_HEIGHT);
+}
+
+
+- (void) os_deactivateGraphicsContext
+{
+}
+
+@end
+
+
+static DemoData   aexDemoData;
+static int        aexDemoLoaded;
+
+
+static void   drawKitchenSink( CGContext *context, CGSize size, void *userInfo)
+{
+   MULLE_C_UNUSED( userInfo);
+
+   if( ! aexDemoLoaded)
+   {
+      if( loadDemoData( context, &aexDemoData) == -1)
+         exit( 1);
+      aexDemoLoaded = 1;
+   }
+
+   renderDemo( context,
+               size.width / 2.0f,
+               size.height / 2.0f,
+               size.width,
+               size.height,
+               1.0f,
+               0,
+               &aexDemoData);
+}
+
+
+int   main( int argc, char *argv[])
+{
+   AexKitchenSinkOSWindow   *window;
+   CGContext                *context;
+   CGFramebuffer            *framebuffer;
+   UIBitmapImage            *image;
+   struct CGBitmap          bitmap;
+   int                      rc;
+
+   MULLE_C_UNUSED( argc);
+   MULLE_C_UNUSED( argv);
+
+   rc = 1;
+   @autoreleasepool
+   {
+      window = [AexKitchenSinkOSWindow instance];
+      [window os_activateGraphicsContext];
+
+      context = [[[CGContext alloc] initWithOSGraphicsContext:window
+                                                      shareID:[window shareID]
+                                                      options:UIGraphicsEdgeAntiAliasing |
+                                                              UIGraphicsUseStencilStrokes] autorelease];
+      if( ! context)
+      {
+         fprintf( stderr, "kitchensink: could not create CGContext\n");
+         goto done;
+      }
+
+      framebuffer = [CGFramebuffer framebufferWithBitmapSize:CGPixelSizeMake( KS_WIDTH, KS_HEIGHT)
+                                              backgroundColor:CGColorMakeWithRGBABytes( 0x4D, 0x4D, 0x51, 0xFF)
+                                                 drawFunction:drawKitchenSink
+                                                     userInfo:NULL
+                                               nameUTF8String:"aex-kitchensink"
+                                                      context:context];
+      if( ! framebuffer)
+      {
+         fprintf( stderr, "kitchensink: could not create CGFramebuffer\n");
+         goto done;
+      }
+
+      bitmap = [framebuffer RGBABytesBitmap:NULL];
+      image  = [UIBitmapImage imageWithBitmap:bitmap
+                                 freeWhenDone:YES];
+      if( ! image)
+      {
+         if( bitmap.allocator)
+            mulle_allocator_free( bitmap.allocator, bitmap.bytes);
+         fprintf( stderr, "kitchensink: could not create image\n");
+         goto done;
+      }
+
+      if( ! [image writeToPNGUTF8String:"aex-kitchensink.png"])
+      {
+         fprintf( stderr, "kitchensink: could not write PNG\n");
+         goto done;
+      }
+
+      fprintf( stderr, "kitchensink: wrote aex-kitchensink.png\n");
+      rc = 0;
+
+   done:
+      ;
+   }
+
+   return( rc);
+}
+
+#endif /* HAVE_MULLE_AEX_GL */
+#endif /* ! HAVE_IMPORT__MULLE_GLFW && ! HAVE_MULLE_AEX_GL */

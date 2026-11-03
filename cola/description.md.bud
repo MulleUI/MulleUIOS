@@ -20,7 +20,7 @@ functionality tests.
 
 ## Build the demo
 
-The `demo/` folder is a [mulle-sde](//github.com/mulle-sde) project:
+The `demo/` folder is a [mulle-sde](https://mulle-sde.github.io/) project:
 
 ``` sh
 cd demo

@@ -57,11 +57,40 @@ Prefer `CGGraphicsLayer` + `UIView` over a raw draw callback:
 | Collision | `UITrackingArea` + `getTrackingAreasIntersectingRect:areas:maxAreas:` | Quadtree-backed, efficient rect-vs-rect queries |
 | Animation | `CAAnimation` on `CGGraphicsLayer` properties | Interpolation, timing, auto-lifts framerate |
 | Sound | MulleAudio PCM voices | Self-contained, no file dependencies |
+| Scripted input / CI | `UIEventPlayer` + `UIWindowStyleNoDrawing` | Deterministic replay, headless verification |
 | Simple prototype | `UIApplicationRunDrawCallbackHz` draw callback | Fast to start, but mixes all concerns into one function |
 
 Even for a simple game, consider one `UIView` backed by one `CGGraphicsLayer`.
 This gives you proper input handling and the option to use the view hierarchy's
 quadtree-based hit testing for collision detection between game objects.
+
+## Start with the complete demo
+
+The `mulle-ui/game-developer` template is a small complete game, not just a
+physics sandbox: three balls, a 120 second timer, a netted goal, score, win/lose,
+and Space to restart. The whole game state and rules are in `Game.h` and
+`Game.m`; read those first. It shows the smallest useful shape for session
+state, timers, scoring, collision, overlays, and restart without introducing a
+framework. Keep a new game at this scale before adding systems.
+
+For input-driven paths, read `mulle-sde howto cat mulle-ui-event-replay/coder`.
+It is the supported alternative to temporary game-state cheats for capture,
+rescue, menu, and key-sequence verification.
+
+## Timers: frames vs seconds
+
+`CGFrameInfo.now` is an absolute timestamp. The template turns it into a
+frame-scaled delta:
+
+```objc
+dtFrames = (now - lastTime) * 60.0;   // ~1.0 at 60 Hz
+seconds  = dtFrames / 60.0;
+```
+
+Use `dtFrames` for movement that is expressed in frames, and `seconds` for
+wall-clock timers, cooldowns, fade times, and state durations. Do not mix the
+two. If you see a 2-second timer firing after two frames, it is using
+`dtFrames` where it needs `seconds`.
 
 ## The draw callback (simple path)
 
@@ -136,6 +165,17 @@ static BOOL   draw( CGGraphicsLayer *layer, CGContext *context)
 @end
 ```
 
+`drawInContext:` is clipped to the layer's own canvas. For beams, trails, or
+other effects larger than the owner view, use a dedicated view/layer sized to
+the effect; a small view cannot draw outside its bounds.
+
+```objc
+// The boss view is 64x48, so a 200px beam belongs in its own view.
+beamView = [TractorBeamView viewWithFrame:beamRect];
+[contentView addSubview:beamView];
+// update beamRect and setHidden: every frame from the game update
+```
+
 ```objc
 @interface GameView : UIView
 @end
@@ -167,6 +207,23 @@ window = [UIWindow windowWithFrame:CGRectMake( 0, 0, 800, 600)
 view = [GameView viewWithFrame:[window bounds]];
 [[window contentView] addSubview:view];
 ```
+
+## MulleCG is not Apple CoreGraphics
+
+`mulle-sde api cat MulleCG` is authoritative. These Apple names do not exist:
+
+| Apple | MulleCG |
+| --- | --- |
+| `CGContextSaveGState(context)` | `CGContextSave(context)` |
+| `CGContextRestoreGState(context)` | `CGContextRestore(context)` |
+| `CGContextScale(context, sx, sy)` | `CGContextScale(context, CGVectorMake(sx, sy))` |
+| `CGContextTranslate(context, x, y)` | `CGContextTranslate(context, CGPointMake(x, y))` |
+| `CGContextRotate(context, radians)` | `CGContextRotate(context, turns)` — `CARotation` is turns, positive clockwise |
+| `M_PI` / `M_PI_f` | define a local constant |
+
+`CGColorMakeWithRGBA` asserts if alpha is outside `[0, 1]`. Clamp computed
+alpha before creating the color. Use `mulle-sde code search <name>` to confirm
+a signature before writing a call; a missing Apple name gives no hint.
 
 ## Collision detection via UITrackingArea
 
@@ -385,10 +442,41 @@ pattern: switch on the backend to select the correct hints constant.
 
 ## Verify
 
+A clean build is not rendering proof. The working loop is check, craft when
+needed, run the app, and inspect a real frame.
+
 ```bash
+mulle-sde check
 mulle-sde craft
-mulle-sde run
+rm -f refresh-image*.png .mulle-refresh-image*-count
+mulle-sde -DUIWindowDebuggingFlags=0x08000000 run \
+   --mulleui-frames 30 --mulleui-trace-off --timeout 60
+ls -t refresh-image*.png | head -1
 ```
+
+- The frame dump works in all three window modes: volatile/non-retained dumps
+  the freshly rendered back buffer before the swap; retained and
+  retained-on-main dump the offscreen framebuffer in `refresh`.
+- One frame can exit before the PNG is flushed. Use 30 frames and inspect the
+  newest non-black frame.
+- For input-driven paths, use `mulle-ui-event-replay/coder` and `UIEventPlayer`
+  instead of temporary game-state overrides.
+- If you added, deleted, or split files, run `mulle-sde reflect` before
+  `check`. A clean check can still fail at runtime with `unknown class` when a
+  declared class has no compiled implementation.
+- Frame numbers continue across runs through `.mulle-refresh-image*-count`.
+  Remove that file when you want a fresh sequence, or dump into a fresh
+  directory for a per-run contact sheet.
+- A contact sheet makes long replays practical:
+  `montage refresh-image*.png -tile 6x -geometry +2+2 contact.png`.
+
+## Replay determinism
+
+`UIEventPlayer` makes input timing deterministic; it does not make game
+randomness deterministic. Seed a session RNG once, advance it only from the
+simulation update, and never call `rand()` from `drawInContext:` or other draw
+code. A variable number of draw calls per frame changes RNG consumption and
+makes replays drift.
 
 ## Property forwarding: View exposes Layer properties
 
@@ -439,10 +527,41 @@ layer's `_enemyType` ivar. The layer reads it in `drawInContext:`.
 Rules:
 - The layer property name and the view property name must match exactly.
 - Storage (the ivar) lives in the layer, not the view.
+- Every forwarded property needs `@dynamic` in the view implementation.
+  Omitting it produces a runtime unrecognized-selector failure, not a compile
+  error.
 - Works with all scalar types: `BOOL`, `int`, `CGFloat`, `CGColor`, etc.
 - `setNeedsDisplay` is NOT automatic. If changing the property should trigger
   a redraw, override the setter on the layer side, or call
   `[view setNeedsDisplay]` from game code after setting the property.
+- Do not use generic property names (`type`, `state`, `mode`). They collide
+  with runtime selectors such as `-[UIMouseTrackingEvent setType:]` and
+  `-[CGContextBase setState:]`. Prefix them: `alienType`, `bossState`,
+  `playerMode`.
+- The view and layer property types must match exactly, including signedness.
+  Use `NSInteger` on both sides, not `NSInteger` on one and `NSUInteger` on the
+  other.
+
+## Custom view factories and ownership
+
+Stateful views often need custom initializers. Add a factory that calls the
+initializer and keep the factory result in a retained owner:
+
+```objc
++ (instancetype) alienWithRow:(NSUInteger) row
+                          col:(NSUInteger) col
+                     alienType:(NSInteger) alienType
+{
+   return( [[[self alloc] initWithRow:row
+                                  col:col
+                            alienType:alienType] autorelease]);
+}
+```
+
+`viewWithFrame:` and custom factories return autoreleased objects. If `Game`
+owns the view, store it in a retained property or explicitly `retain` it, and
+`release` it in `dealloc`. A `retain` property inside the view does not keep
+the view itself alive.
 
 ## Tip: demo and test code in dependencies
 

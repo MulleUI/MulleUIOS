@@ -3,11 +3,11 @@
  *   `mulle-sde reflect` and any edits will be lost.
  *   Suppress generation of this file with:
  *
- *      mulle-sde environment set MULLE_SOURCETREE_TO_C_IMPORT_FILE DISABLE
+ *      mulle-sde environment --global set MULLE_SOURCETREE_TO_C_IMPORT_FILE DISABLE
  *
  *   To not let mulle-sourcetree-to-c generate any header files:
  *
- *      mulle-sde environment set MULLE_SOURCETREE_TO_C_RUN DISABLE
+ *      mulle-sde environment --global set MULLE_SOURCETREE_TO_C_RUN DISABLE
  *
  */
 
@@ -57,21 +57,6 @@
 #import <MulleCGNanovgGL/MulleCGNanovgGL.h>   // MulleCGNanovgGL
 
 // To remove the following dependency (headers and library) completely:
-//   `mulle-sde dependency remove MulleGLFW`
-// (Use A1C76A4B-8256-498C-B72D-678553759978 instead of MulleGLFW, if there are duplicate entries)
-//
-// You can tweak the following #import with these commands:
-//    remove #import      : `mulle-sde dependency mark MulleGLFW no-header`
-//    rename              : `mulle-sde dependency|library set MulleGLFW include whatever.h`
-//    reorder             : `mulle-sde dependency move MulleGLFW <up|down>`
-//    toggle objc         : `mulle-sde dependency mark MulleGLFW [no-]import`
-//    toggle public       : `mulle-sde dependency mark MulleGLFW [no-]public`
-//    toggle optional     : `mulle-sde dependency mark MulleGLFW [no-]require`
-//    remove for platform : `mulle-sde dependency mark MulleGLFW no-platform-<uname>`
-//        (use `mulle-sourcetree-to-c --unames` to list known values)
-#import <MulleGLFW/MulleGLFW.h>   // MulleGLFW
-
-// To remove the following dependency (headers and library) completely:
 //   `mulle-sde dependency remove MulleImage`
 // (Use 09335EE2-8FA0-4294-978C-807B776B78AF instead of MulleImage, if there are duplicate entries)
 //
@@ -85,6 +70,21 @@
 //    remove for platform : `mulle-sde dependency mark MulleImage no-platform-<uname>`
 //        (use `mulle-sourcetree-to-c --unames` to list known values)
 #import <MulleImage/MulleImage.h>   // MulleImage
+
+// To remove the following dependency (headers and library) completely:
+//   `mulle-sde dependency remove MulleGLFW`
+// (Use 5C185B81-C8FF-4932-8059-1FE4C6283C42 instead of MulleGLFW, if there are duplicate entries)
+//
+// You can tweak the following #import with these commands:
+//    remove #import      : `mulle-sde dependency mark MulleGLFW no-header`
+//    rename              : `mulle-sde dependency|library set MulleGLFW include whatever.h`
+//    reorder             : `mulle-sde dependency move MulleGLFW <up|down>`
+//    toggle objc         : `mulle-sde dependency mark MulleGLFW [no-]import`
+//    toggle public       : `mulle-sde dependency mark MulleGLFW [no-]public`
+//    toggle optional     : `mulle-sde dependency mark MulleGLFW [no-]require`
+//    remove for platform : `mulle-sde dependency mark MulleGLFW no-platform-<uname>`
+//        (use `mulle-sourcetree-to-c --unames` to list known values)
+#import <MulleGLFW/MulleGLFW.h>   // MulleGLFW
 
 #ifdef __has_include
 # if __has_include( "_demo-include.h")

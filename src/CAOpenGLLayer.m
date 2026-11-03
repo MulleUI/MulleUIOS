@@ -36,10 +36,20 @@
 
 #import "import-private.h"
 
-#import <MulleCGNanovg/_MulleCGBackend.h>
 #import <MulleGraphics/CGGraphicsLayer+MulleGraphics.h>
 
+#if defined( __has_include) && __has_include( <MulleCGNanovg/_MulleCGBackend.h>)
+# import <MulleCGNanovg/_MulleCGBackend.h>
+#endif
+
 #ifdef MULLE_CG_BACKEND_OPENGL
+
+#if MULLE_CG_GLVERSION == MULLE_CG_GLES2
+# ifndef MULLE_CG_HAVE_MODERN_OPENGL
+#  define MULLE_CG_HAVE_MODERN_OPENGL 1
+# endif
+# include <GLES2/gl2.h>
+#endif
 
 #ifndef MULLE_CG_GLVERSION
 # error "MULLE_CG_GLVERSION is undefined"
@@ -103,7 +113,7 @@
     GLchar  infoLog[512];
 
     const char *vertexShaderSource =
-#if MULLE_CG_GLVERSION == MULLE_CG_GL3
+#if MULLE_CG_GLVERSION == MULLE_CG_GL3_2
       "#version 150 core\n"
       "layout (location = 0) in vec3 aPos;\n"
       "layout (location = 1) in vec3 aColor;\n"
@@ -136,7 +146,7 @@
 #endif
 
     const char *fragmentShaderSource =
-#if MULLE_CG_GLVERSION == MULLE_CG_GL3
+#if MULLE_CG_GLVERSION == MULLE_CG_GL3_2
       "#version 150 core\n"
       "precision mediump float;\n"
       "in vec3 fragColor;\n"
@@ -268,134 +278,131 @@
 
 
 /*
- * GL state that nanovg's nvg__renderFlush mutates. Saving and restoring
- * exactly this set is what makes "nanovg BOUNDARY game BOUNDARY nanovg"
- * work: after our draw, nanovg finds the state it set up itself.
+ * The boundary contract (MulleCG/ANALYSIS-STATE-NANOVG-OPENGL.md §13):
+ * guest and host renderer both get a known volatile state, and only the
+ * layer-owned frame state (target, viewport, scissor) is preserved across
+ * the guest.
  *
- * The list is taken from nanovg_gl.h glnvg__renderFlush:
- *
- *    glUseProgram, glEnable/glCullFace/glFrontFace, glEnable(GL_BLEND),
- *    glDisable(GL_DEPTH_TEST), glDisable(GL_SCISSOR_TEST), glColorMask,
- *    glStencilMask, glStencilOp, glStencilFunc, glActiveTexture,
- *    glBindTexture
- *
- * plus the buffer/VAO bindings it changes. Depth mask is included because
- * stencil fills toggle it on some drivers.
+ * Context resources (VBOs, VAOs, programs, textures, FBOs) are NOT touched.
+ * They live for the context's lifetime; changing a binding never loses them.
  */
 typedef struct
 {
-   GLint    program;
-   GLint    vertexArray;
-   GLint    arrayBuffer;
-   GLint    activeTexture;
-   GLint    texture2D;
-   GLint    blendSrcRGB, blendDstRGB, blendSrcAlpha, blendDstAlpha, blendEquation;
-   GLint    depthFunc;
-   GLint    cullFaceMode;
-   GLint    frontFace;
-   GLint    stencilFunc, stencilFuncRef, stencilFuncMask;
-   GLint    stencilOpFail, stencilOpPass, stencilOpZFail;
-   GLint    colorMask[4];
+   GLint    readFramebuffer;
+   GLint    drawFramebuffer;
    GLint    viewport[4];
    GLint    scissorBox[4];
-   GLint    framebuffer;
-   GLboolean depthMask;
-   GLboolean blendEnabled, depthEnabled, cullEnabled, scissorEnabled, stencilEnabled;
-} CAOpenGLState;
+   GLboolean scissorEnabled;
+} CAOpenGLFrameState;
 
 
-static void   CAOpenGLStateSave( CAOpenGLState *state)
+static void   CAOpenGLFrameStateSave( CAOpenGLFrameState *state)
 {
-   glGetIntegerv( GL_CURRENT_PROGRAM, &state->program);
-#if MULLE_CG_GLVERSION != MULLE_CG_GLES2
-   glGetIntegerv( GL_VERTEX_ARRAY_BINDING, &state->vertexArray);
+#if MULLE_CG_GLVERSION == MULLE_CG_GLES2
+   glGetIntegerv( GL_FRAMEBUFFER_BINDING, &state->drawFramebuffer);
+   state->readFramebuffer = state->drawFramebuffer;
 #else
-   state->vertexArray = 0;
+   glGetIntegerv( GL_READ_FRAMEBUFFER_BINDING, &state->readFramebuffer);
+   glGetIntegerv( GL_DRAW_FRAMEBUFFER_BINDING, &state->drawFramebuffer);
 #endif
-   glGetIntegerv( GL_ARRAY_BUFFER_BINDING, &state->arrayBuffer);
-   glGetIntegerv( GL_ACTIVE_TEXTURE, &state->activeTexture);
-   glGetIntegerv( GL_TEXTURE_BINDING_2D, &state->texture2D);
-
-   glGetIntegerv( GL_BLEND_SRC_RGB, &state->blendSrcRGB);
-   glGetIntegerv( GL_BLEND_DST_RGB, &state->blendDstRGB);
-   glGetIntegerv( GL_BLEND_SRC_ALPHA, &state->blendSrcAlpha);
-   glGetIntegerv( GL_BLEND_DST_ALPHA, &state->blendDstAlpha);
-   glGetIntegerv( GL_BLEND_EQUATION, &state->blendEquation);
-
-   glGetIntegerv( GL_DEPTH_FUNC, &state->depthFunc);
-   glGetBooleanv( GL_DEPTH_WRITEMASK, &state->depthMask);
-
-   glGetIntegerv( GL_CULL_FACE_MODE, &state->cullFaceMode);
-   glGetIntegerv( GL_FRONT_FACE, &state->frontFace);
-
-   glGetIntegerv( GL_STENCIL_FUNC, &state->stencilFunc);
-   glGetIntegerv( GL_STENCIL_REF, &state->stencilFuncRef);
-   glGetIntegerv( GL_STENCIL_VALUE_MASK, &state->stencilFuncMask);
-   glGetIntegerv( GL_STENCIL_FAIL, &state->stencilOpFail);
-   glGetIntegerv( GL_STENCIL_PASS_DEPTH_PASS, &state->stencilOpPass);
-   glGetIntegerv( GL_STENCIL_PASS_DEPTH_FAIL, &state->stencilOpZFail);
-
-   glGetBooleanv( GL_COLOR_WRITEMASK, (GLboolean *) state->colorMask);
    glGetIntegerv( GL_VIEWPORT, state->viewport);
    glGetIntegerv( GL_SCISSOR_BOX, state->scissorBox);
-   glGetIntegerv( GL_FRAMEBUFFER_BINDING, &state->framebuffer);
-
-   state->blendEnabled   = glIsEnabled( GL_BLEND);
-   state->depthEnabled   = glIsEnabled( GL_DEPTH_TEST);
-   state->cullEnabled    = glIsEnabled( GL_CULL_FACE);
    state->scissorEnabled = glIsEnabled( GL_SCISSOR_TEST);
-   state->stencilEnabled = glIsEnabled( GL_STENCIL_TEST);
 }
 
 
-static void   CAOpenGLStateRestore( CAOpenGLState *state)
+static void   CAOpenGLFrameStateRestore( CAOpenGLFrameState *state)
 {
-   glUseProgram( state->program);
-#if MULLE_CG_GLVERSION != MULLE_CG_GLES2
-   glBindVertexArray( state->vertexArray);
+#if MULLE_CG_GLVERSION == MULLE_CG_GLES2
+   glBindFramebuffer( GL_FRAMEBUFFER, state->drawFramebuffer);
+#else
+   glBindFramebuffer( GL_READ_FRAMEBUFFER, state->readFramebuffer);
+   glBindFramebuffer( GL_DRAW_FRAMEBUFFER, state->drawFramebuffer);
 #endif
-   glBindBuffer( GL_ARRAY_BUFFER, state->arrayBuffer);
-   glActiveTexture( state->activeTexture);
-   glBindTexture( GL_TEXTURE_2D, state->texture2D);
-
-   glBlendFuncSeparate( state->blendSrcRGB, state->blendDstRGB,
-                        state->blendSrcAlpha, state->blendDstAlpha);
-   glBlendEquation( state->blendEquation);
-
-   glDepthFunc( state->depthFunc);
-   glDepthMask( state->depthMask);
-
-   glCullFace( state->cullFaceMode);
-   glFrontFace( state->frontFace);
-
-   glStencilFunc( state->stencilFunc, state->stencilFuncRef, state->stencilFuncMask);
-   glStencilOp( state->stencilOpFail, state->stencilOpZFail, state->stencilOpPass);
-
-   glColorMask( state->colorMask[0], state->colorMask[1],
-                state->colorMask[2], state->colorMask[3]);
    glViewport( state->viewport[0], state->viewport[1],
                state->viewport[2], state->viewport[3]);
    glScissor( state->scissorBox[0], state->scissorBox[1],
               state->scissorBox[2], state->scissorBox[3]);
-   glBindFramebuffer( GL_FRAMEBUFFER, state->framebuffer);
+   if( state->scissorEnabled)
+      glEnable( GL_SCISSOR_TEST);
+   else
+      glDisable( GL_SCISSOR_TEST);
+}
 
-   if( state->blendEnabled)   glEnable( GL_BLEND);       else glDisable( GL_BLEND);
-   if( state->depthEnabled)   glEnable( GL_DEPTH_TEST);  else glDisable( GL_DEPTH_TEST);
-   if( state->cullEnabled)    glEnable( GL_CULL_FACE);   else glDisable( GL_CULL_FACE);
-   if( state->scissorEnabled) glEnable( GL_SCISSOR_TEST);else glDisable( GL_SCISSOR_TEST);
-   if( state->stencilEnabled) glEnable( GL_STENCIL_TEST);else glDisable( GL_STENCIL_TEST);
+
+/*
+ * Establish the known state documented in the analysis, §13.8. Applied on
+ * entry to the guest and again before the host renderer resumes. Does not
+ * touch the layer-owned target, viewport or scissor.
+ */
+static void   CAOpenGLApplyBaseline( void)
+{
+#if MULLE_CG_GLVERSION == MULLE_CG_GL3_2
+   glPolygonMode( GL_FRONT_AND_BACK, GL_FILL);
+   glDisable( GL_COLOR_LOGIC_OP);
+   glDisable( GL_RASTERIZER_DISCARD);
+#elif MULLE_CG_GLVERSION != MULLE_CG_GLES2
+   glDisable( GL_RASTERIZER_DISCARD);
+#endif
+
+   glLineWidth( 1.0);
+
+   glBlendEquationSeparate( GL_FUNC_ADD, GL_FUNC_ADD);
+   glBlendFuncSeparate( GL_ONE, GL_ZERO, GL_ONE, GL_ZERO);
+   glDisable( GL_BLEND);
+
+   glEnable( GL_DEPTH_TEST);
+   glDepthFunc( GL_LESS);
+   glDepthMask( GL_TRUE);
+#if MULLE_CG_GLVERSION == MULLE_CG_GL3_2
+   glDepthRange( 0.0, 1.0);
+#else
+   glDepthRangef( 0.0f, 1.0f);
+#endif
+
+   glDisable( GL_CULL_FACE);
+   glCullFace( GL_BACK);
+   glFrontFace( GL_CCW);
+
+   glDisable( GL_STENCIL_TEST);
+   glStencilMask( 0xffffffff);
+   glStencilFunc( GL_ALWAYS, 0, 0xffffffff);
+   glStencilOp( GL_KEEP, GL_KEEP, GL_KEEP);
+
+   glColorMask( GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+
+   glActiveTexture( GL_TEXTURE0);
+   glBindTexture( GL_TEXTURE_2D, 0);
+
+#if MULLE_CG_GLVERSION != MULLE_CG_GLES2
+   glBindVertexArray( 0);
+#endif
+   glBindBuffer( GL_ARRAY_BUFFER, 0);
+   glUseProgram( 0);
+}
+
+
+- (void) setRestoresRenderState:(BOOL) flag
+{
+   _restoresRenderState = flag;
+}
+
+
+- (BOOL) restoresRenderState
+{
+   return( _restoresRenderState);
 }
 
 
 - (void) setRestoresOpenGLState:(BOOL) flag
 {
-   _restoresOpenGLState = flag;
+   [self setRestoresRenderState:flag];
 }
 
 
 - (BOOL) restoresOpenGLState
 {
-   return( _restoresOpenGLState);
+   return( [self restoresRenderState]);
 }
 
 
@@ -536,19 +543,22 @@ static void   CAOpenGLStateRestore( CAOpenGLState *state)
    // drawing
    [context suspendRender];
    {
-      CAOpenGLState   state;
+      CAOpenGLFrameState   state;
 
       /*
-       * suspendRender flushed nanovg, so what we see now is what nvgEndFrame
-       * left behind. Save it if the subclass wants a clean boundary, so that
-       * resumeRender's nvgBeginFrame finds the same state.
+       * suspendRender flushed nanovg. Preserve only the layer-owned frame
+       * state (target, viewport, scissor) across the guest. Volatile state
+       * is replaced by the known baseline on both transitions.
        */
-      if( _restoresOpenGLState)
-         CAOpenGLStateSave( &state);
+      if( _restoresRenderState)
+         CAOpenGLFrameStateSave( &state);
 
       CGContextCheckBackendError( context, "-[CAOpenGLLayer drawInContext:] before beginOpenGLWithContext:");
       [self beginOpenGLWithContext:context];
       CGContextCheckBackendError( context, "There were OpenGL errors in beginOpenGLWithContext. Is the OpenGL version compatible with your code?");
+
+      if( _restoresRenderState)
+         CAOpenGLApplyBaseline();
 
       if( ! CGRectEqualToRect( _viewPort, _previousViewPort))
       {
@@ -561,10 +571,11 @@ static void   CAOpenGLStateRestore( CAOpenGLState *state)
       [self endOpenGLWithContext:context];
       CGContextCheckBackendError( context, "There were OpenGL errors in endOpenGLWithContext. Is the OpenGL version compatible with your code?");
 
-      if( _restoresOpenGLState)
+      if( _restoresRenderState)
       {
-         CAOpenGLStateRestore( &state);
-         CGContextCheckBackendError( context, "There were OpenGL errors in CAOpenGLStateRestore");
+         CAOpenGLFrameStateRestore( &state);
+         CAOpenGLApplyBaseline();
+         CGContextCheckBackendError( context, "There were OpenGL errors in the OpenGL boundary restore");
       }
    }
    [context resumeRender];

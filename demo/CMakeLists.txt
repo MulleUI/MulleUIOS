@@ -4,6 +4,19 @@ project( demo C)
 
 set( MULLE_PROJECT_TYPE "Executable")
 
+if( "$ENV{MULLE_SOURCETREE_CONFIG_NAME}" STREQUAL "aex-gl")
+   add_compile_definitions( MULLE_CG_USE_AEX_GL=1)
+
+   # CAOpenGLLayer is shared with the GLFW/SDL/Cairo builds. For the
+   # aex-gl backend it needs the GLES2 entry points and the
+   # modern-OpenGL shader path enabled explicitly.
+   set_source_files_properties(
+      ../src/CAOpenGLLayer.m
+      src/main-aex-3d.m
+      PROPERTIES COMPILE_DEFINITIONS "MULLE_CG_HAVE_MODERN_OPENGL=1;MULLE_CG_GLVERSION=2"
+                 COMPILE_FLAGS "-include GLES2/gl2.h")
+endif()
+
 ### mulle-sde environment
 
 # add cmake module paths to search path

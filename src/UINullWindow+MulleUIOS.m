@@ -40,6 +40,10 @@
 
 #import "MulleUIOS.h"
 #import "import-private.h"
+#import "CairoOSWindow.h"
+#if defined( HAVE_INCLUDE_MULLE__AEX__GL) && ! defined( HAVE_IMPORT__MULLE_SDL) && ! defined( HAVE_IMPORT__MULLE_GLFW) && ! defined( HAVE_IMPORT__MULLE_CG_CAIRO)
+# import "AexOSWindow.h"
+#endif
 
 #pragma clang diagnostic ignored "-Wprotocol"
 #pragma clang diagnostic ignored "-Wobjc-protocol-method-implementation"
@@ -58,6 +62,12 @@ static struct
 
 + (Class) osWindowClass
 {
+#ifdef HAVE_IMPORT__MULLE_CG_CAIRO
+   return( ClassStatic.windowClass ? ClassStatic.windowClass : [CairoOSWindow class]);
+#endif
+#if defined( HAVE_INCLUDE_MULLE__AEX__GL) && ! defined( HAVE_IMPORT__MULLE_SDL) && ! defined( HAVE_IMPORT__MULLE_GLFW) && ! defined( HAVE_IMPORT__MULLE_CG_CAIRO)
+   return( ClassStatic.windowClass ? ClassStatic.windowClass : [AexOSWindow class]);
+#endif
    return( ClassStatic.windowClass ? ClassStatic.windowClass : [UINullOSWindow class]);
 }
 

@@ -12,11 +12,15 @@ endif()
 
 set( INCLUDE_DIRS
 src/reflect.glfw
+src/reflect.osmesa
 src/reflect.sdl-d3d11
 src/reflect.sdl
 src/generic
 src
+../src/reflect.cairo
 ../src/reflect.glfw
+../src/reflect.glfw-metal
+../src/reflect.osmesa
 ../src/reflect.sdl
 ../src/reflect.sdl-d3d11
 ../src
@@ -26,10 +30,18 @@ src
 # contents selected with patternfile ??-header--private-generated-headers
 #
 set( PRIVATE_GENERATED_HEADERS
+../src/reflect.cairo/_MulleUIOS-import-private.h
+../src/reflect.cairo/_MulleUIOS-include-private.h
 ../src/reflect.glfw/_MulleUIOS-import-private.h
 ../src/reflect.glfw/_MulleUIOS-include-private.h
 src/reflect.glfw/_demo-import-private.h
 src/reflect.glfw/_demo-include-private.h
+../src/reflect.glfw-metal/_MulleUIOS-import-private.h
+../src/reflect.glfw-metal/_MulleUIOS-include-private.h
+../src/reflect.osmesa/_MulleUIOS-import-private.h
+../src/reflect.osmesa/_MulleUIOS-include-private.h
+src/reflect.osmesa/_demo-import-private.h
+src/reflect.osmesa/_demo-include-private.h
 ../src/reflect.sdl/_MulleUIOS-import-private.h
 ../src/reflect.sdl/_MulleUIOS-include-private.h
 ../src/reflect.sdl-d3d11/_MulleUIOS-import-private.h
@@ -59,6 +71,10 @@ src/draw-flag.inc
 # contents selected with patternfile ??-header--public-generated-headers
 #
 set( PUBLIC_GENERATED_HEADERS
+../src/reflect.cairo/_MulleUIOS-export.h
+../src/reflect.cairo/_MulleUIOS-import.h
+../src/reflect.cairo/_MulleUIOS-include.h
+../src/reflect.cairo/_MulleUIOS-provide.h
 ../src/reflect.glfw/_MulleUIOS-export.h
 ../src/reflect.glfw/_MulleUIOS-import.h
 ../src/reflect.glfw/_MulleUIOS-include.h
@@ -67,6 +83,18 @@ src/reflect.glfw/_demo-export.h
 src/reflect.glfw/_demo-import.h
 src/reflect.glfw/_demo-include.h
 src/reflect.glfw/_demo-provide.h
+../src/reflect.glfw-metal/_MulleUIOS-export.h
+../src/reflect.glfw-metal/_MulleUIOS-import.h
+../src/reflect.glfw-metal/_MulleUIOS-include.h
+../src/reflect.glfw-metal/_MulleUIOS-provide.h
+../src/reflect.osmesa/_MulleUIOS-export.h
+../src/reflect.osmesa/_MulleUIOS-import.h
+../src/reflect.osmesa/_MulleUIOS-include.h
+../src/reflect.osmesa/_MulleUIOS-provide.h
+src/reflect.osmesa/_demo-export.h
+src/reflect.osmesa/_demo-import.h
+src/reflect.osmesa/_demo-include.h
+src/reflect.osmesa/_demo-provide.h
 ../src/reflect.sdl/_MulleUIOS-export.h
 ../src/reflect.sdl/_MulleUIOS-import.h
 ../src/reflect.sdl/_MulleUIOS-include.h
@@ -98,6 +126,8 @@ src/generic/include.h
 #
 set( PUBLIC_HEADERS
 ../src/CAOpenGLLayer.h
+../src/CGCairoGraphicsContext.h
+../src/CairoOSWindow.h
 ../src/MulleObjCDeps+MulleUIOS.h
 ../src/MulleUIOS.h
 src/demo-version.h

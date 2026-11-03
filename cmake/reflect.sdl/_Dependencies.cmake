@@ -5,7 +5,7 @@
 #
 # Disable generation of this file with:
 #
-# mulle-sde environment set MULLE_SOURCETREE_TO_CMAKE_DEPENDENCIES_FILE DISABLE
+# mulle-sde environment --global set MULLE_SOURCETREE_TO_CMAKE_DEPENDENCIES_FILE DISABLE
 #
 if( MULLE_TRACE_INCLUDE)
    message( STATUS "# Include \"${CMAKE_CURRENT_LIST_FILE}\"" )
@@ -51,7 +51,7 @@ else()
             MulleUICore
             NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_FIND_ROOT_PATH
          )
-         if( NOT MULLE_UI_CORE_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
+         if( NOT MULLE_UI_CORE_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBRARIES)
             find_library( MULLE_UI_CORE_LIBRARY NAMES
                ${MULLE_PREFERRED_LIBRARY_PREFIX}MulleUICore${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
                ${MULLE_PREFERRED_LIBRARY_PREFIX}MulleUICore${MULLE_PREFERRED_LIBRARY_SUFFIX}
@@ -162,7 +162,7 @@ else()
             MulleCGNanovg
             NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_FIND_ROOT_PATH
          )
-         if( NOT MULLE_CG_NANOVG_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
+         if( NOT MULLE_CG_NANOVG_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBRARIES)
             find_library( MULLE_CG_NANOVG_LIBRARY NAMES
                ${MULLE_PREFERRED_LIBRARY_PREFIX}MulleCGNanovg${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
                ${MULLE_PREFERRED_LIBRARY_PREFIX}MulleCGNanovg${MULLE_PREFERRED_LIBRARY_SUFFIX}
@@ -249,119 +249,6 @@ endif()
 
 
 #
-# Generated from sourcetree: AFE3B0C8-37F0-4E4D-8DD6-3FDCBC0BB343;MulleCGNanovgMTL;no-singlephase,only-platform-darwin;
-# Disable with : `mulle-sourcetree mark MulleCGNanovgMTL no-link`
-# Disable for this platform: `mulle-sourcetree mark MulleCGNanovgMTL no-cmake-platform-${MULLE_UNAME}`
-# Disable for a sdk: `mulle-sourcetree mark MulleCGNanovgMTL no-cmake-sdk-<name>`
-#
-if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
-   if( COLLECT_ALL_LOAD_DEPENDENCY_LIBRARIES_AS_NAMES)
-      list( APPEND ALL_LOAD_DEPENDENCY_LIBRARIES "MulleCGNanovgMTL")
-   else()
-      if( NOT MULLE_CG_NANOVG_MTL_LIBRARY)
-         foreach( _TMP_MULLE_CG_NANOVG_MTL_LIBRARY_TARGET MulleCGNanovgMTL)
-            if( TARGET ${_TMP_MULLE_CG_NANOVG_MTL_LIBRARY_TARGET})
-               set( MULLE_CG_NANOVG_MTL_LIBRARY ${_TMP_MULLE_CG_NANOVG_MTL_LIBRARY_TARGET})
-               break()
-            endif()
-         endforeach()
-         if( NOT MULLE_CG_NANOVG_MTL_LIBRARY)
-            find_library( MULLE_CG_NANOVG_MTL_LIBRARY NAMES
-               ${MULLE_PREFERRED_LIBRARY_PREFIX}MulleCGNanovgMTL${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
-               ${MULLE_PREFERRED_LIBRARY_PREFIX}MulleCGNanovgMTL${MULLE_PREFERRED_LIBRARY_SUFFIX}
-               ${MULLE_FALLBACK_LIBRARY_PREFIX}MulleCGNanovgMTL${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
-               ${MULLE_FALLBACK_LIBRARY_PREFIX}MulleCGNanovgMTL${MULLE_FALLBACK_LIBRARY_SUFFIX}
-               MulleCGNanovgMTL
-               NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_FIND_ROOT_PATH
-            )
-            if( NOT MULLE_CG_NANOVG_MTL_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
-               find_library( MULLE_CG_NANOVG_MTL_LIBRARY NAMES
-                  ${MULLE_PREFERRED_LIBRARY_PREFIX}MulleCGNanovgMTL${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
-                  ${MULLE_PREFERRED_LIBRARY_PREFIX}MulleCGNanovgMTL${MULLE_PREFERRED_LIBRARY_SUFFIX}
-                  ${MULLE_FALLBACK_LIBRARY_PREFIX}MulleCGNanovgMTL${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
-                  ${MULLE_FALLBACK_LIBRARY_PREFIX}MulleCGNanovgMTL${MULLE_FALLBACK_LIBRARY_SUFFIX}
-                  MulleCGNanovgMTL
-               )
-            endif()
-         endif()
-         message( STATUS "MULLE_CG_NANOVG_MTL_LIBRARY is ${MULLE_CG_NANOVG_MTL_LIBRARY}")
-      endif()
-      if( MULLE_CG_NANOVG_MTL_LIBRARY)
-            #
-            # Add MULLE_CG_NANOVG_MTL_LIBRARY to ALL_LOAD_DEPENDENCY_LIBRARIES list.
-            # Disable with: `mulle-sourcetree mark MulleCGNanovgMTL no-cmake-add`
-            #
-            if( NOT ${MULLE_CG_NANOVG_MTL_LIBRARY} IN_LIST ALL_LOAD_DEPENDENCY_LIBRARIES)
-               list( APPEND ALL_LOAD_DEPENDENCY_LIBRARIES ${MULLE_CG_NANOVG_MTL_LIBRARY})
-            endif()
-            #
-            # Inherit information from dependency.
-            # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
-            # Disable with: `mulle-sourcetree mark MulleCGNanovgMTL no-cmake-inherit`
-            #
-            # temporarily expand CMAKE_MODULE_PATH
-            get_filename_component( _TMP_MULLE_CG_NANOVG_MTL_ROOT "${MULLE_CG_NANOVG_MTL_LIBRARY}" DIRECTORY)
-            get_filename_component( _TMP_MULLE_CG_NANOVG_MTL_ROOT "${_TMP_MULLE_CG_NANOVG_MTL_ROOT}" DIRECTORY)
-            #
-            #
-            # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
-            # Disable with: `mulle-sourcetree mark MulleCGNanovgMTL no-cmake-dependency`
-            #
-            foreach( _TMP_MULLE_CG_NANOVG_MTL_NAME "MulleCGNanovgMTL")
-               set( _TMP_MULLE_CG_NANOVG_MTL_DIR "${_TMP_MULLE_CG_NANOVG_MTL_ROOT}/include/${_TMP_MULLE_CG_NANOVG_MTL_NAME}/cmake")
-               # use explicit path to avoid "surprises"
-               if( IS_DIRECTORY "${_TMP_MULLE_CG_NANOVG_MTL_DIR}")
-                  list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_MULLE_CG_NANOVG_MTL_DIR}")
-                  # we only want top level INHERIT_OBJC_DEPS, so disable them
-                  if( NOT NO_INHERIT_OBJC_DEPS)
-                     set( NO_INHERIT_OBJC_DEPS OFF)
-                  endif()
-                  list( APPEND _TMP_INHERIT_OBJC_DEPS ${NO_INHERIT_OBJC_DEPS})
-                  set( NO_INHERIT_OBJC_DEPS ON)
-                  #
-                  include( "${_TMP_MULLE_CG_NANOVG_MTL_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
-                  #
-                  list( GET _TMP_INHERIT_OBJC_DEPS -1 NO_INHERIT_OBJC_DEPS)
-                  list( REMOVE_AT _TMP_INHERIT_OBJC_DEPS -1)
-                  list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_MULLE_CG_NANOVG_MTL_DIR}")
-                  #
-                  unset( MULLE_CG_NANOVG_MTL_DEFINITIONS)
-                  unset( MULLE_CG_NANOVG_MTL_RENDEZVOUS_GLOBALS)
-                  include( "${_TMP_MULLE_CG_NANOVG_MTL_DIR}/Definitions.cmake" OPTIONAL)
-                  list( APPEND INHERITED_DEFINITIONS ${MULLE_CG_NANOVG_MTL_DEFINITIONS})
-                  include( "${_TMP_MULLE_CG_NANOVG_MTL_DIR}/Definitions.cmake" OPTIONAL)
-                  list( APPEND RENDEZVOUS_GLOBALS ${MULLE_CG_NANOVG_MTL_RENDEZVOUS_GLOBALS})
-                  break()
-               else()
-                  message( STATUS "${_TMP_MULLE_CG_NANOVG_MTL_DIR} not found")
-               endif()
-            endforeach()
-            #
-            # Search for "MulleObjCDeps+<name>.h" in include directory.
-            # Disable with: `mulle-sourcetree mark MulleCGNanovgMTL no-cmake-loader`
-            #
-            if( NOT NO_INHERIT_OBJC_DEPS)
-               foreach( _TMP_MULLE_CG_NANOVG_MTL_NAME "MulleCGNanovgMTL")
-                  set( _TMP_MULLE_CG_NANOVG_MTL_FILE "${_TMP_MULLE_CG_NANOVG_MTL_ROOT}/include/${_TMP_MULLE_CG_NANOVG_MTL_NAME}/MulleObjCDeps+${_TMP_MULLE_CG_NANOVG_MTL_NAME}.h")
-                  if( EXISTS "${_TMP_MULLE_CG_NANOVG_MTL_FILE}")
-                     list( APPEND INHERITED_OBJC_DEPS ${_TMP_MULLE_CG_NANOVG_MTL_FILE})
-                     break()
-                  endif()
-               endforeach()
-            endif()
-      else()
-         # Disable with: `mulle-sourcetree mark MulleCGNanovgMTL no-require-link`
-         message( SEND_ERROR "MULLE_CG_NANOVG_MTL_LIBRARY was not found in ${MULLE_PREFERRED_LIBRARY_PREFIX}MulleCGNanovgMTL${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
-${MULLE_PREFERRED_LIBRARY_PREFIX}MulleCGNanovgMTL${MULLE_PREFERRED_LIBRARY_SUFFIX}
-${MULLE_FALLBACK_LIBRARY_PREFIX}MulleCGNanovgMTL${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
-${MULLE_FALLBACK_LIBRARY_PREFIX}MulleCGNanovgMTL${MULLE_FALLBACK_LIBRARY_SUFFIX}
-MulleCGNanovgMTL")
-      endif()
-   endif()
-endif()
-
-
-#
 # Generated from sourcetree: 4617789F-4D28-458A-A439-75A77AC5ABF1;MulleCGNanovgGL;no-singlephase;
 # Disable with : `mulle-sourcetree mark MulleCGNanovgGL no-link`
 # Disable for this platform: `mulle-sourcetree mark MulleCGNanovgGL no-cmake-platform-${MULLE_UNAME}`
@@ -386,7 +273,7 @@ else()
             MulleCGNanovgGL
             NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_FIND_ROOT_PATH
          )
-         if( NOT MULLE_CG_NANOVG_GL_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
+         if( NOT MULLE_CG_NANOVG_GL_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBRARIES)
             find_library( MULLE_CG_NANOVG_GL_LIBRARY NAMES
                ${MULLE_PREFERRED_LIBRARY_PREFIX}MulleCGNanovgGL${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
                ${MULLE_PREFERRED_LIBRARY_PREFIX}MulleCGNanovgGL${MULLE_PREFERRED_LIBRARY_SUFFIX}
@@ -497,7 +384,7 @@ else()
             MulleSDL
             NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_FIND_ROOT_PATH
          )
-         if( NOT MULLE_SDL_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
+         if( NOT MULLE_SDL_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBRARIES)
             find_library( MULLE_SDL_LIBRARY NAMES
                ${MULLE_PREFERRED_LIBRARY_PREFIX}MulleSDL${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
                ${MULLE_PREFERRED_LIBRARY_PREFIX}MulleSDL${MULLE_PREFERRED_LIBRARY_SUFFIX}

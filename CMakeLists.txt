@@ -54,6 +54,17 @@ if( LINK_PHASE)
    include( Dependencies OPTIONAL)
 endif()
 
+# For the OSMesa offscreen configuration, make libOSMesa the first GL
+# provider in the process. Otherwise libGL (pulled in by GLFW's desktop
+# dependencies) wins symbol resolution and nanovg's GL calls never reach
+# the OSMesa context.
+if( "$ENV{MULLE_SOURCETREE_CONFIG_NAME}" STREQUAL "osmesa" OR MULLE_UIOS_USE_OSMESA)
+   find_library( OSMESA_LIBRARY NAMES OSMesa)
+   if( OSMESA_LIBRARY)
+      link_libraries( ${OSMESA_LIBRARY})
+   endif()
+endif()
+
 include( Library)
 
 # use LIBRARY_COMPILE_TARGET for compiler options

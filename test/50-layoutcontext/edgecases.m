@@ -5,6 +5,33 @@
 #import <MulleGraphics/MulleGraphics.h>
 
 //
+// CAIRO BACKEND KNOWN DIFFERENCES (2026-10-28)
+//
+// This golden .stdout was produced by the NanoVG/GLFW backend, which uses
+// fontstash/stb_truetype and its bundled font. The Cairo backend uses
+// FreeType and system fonts, so some pixel metrics differ. These differences
+// are expected and are not layout failures:
+//
+//   output                      Cairo                   Golden (NanoVG)
+//   -----------------------------------------------------------------------
+//   Leading newline             -12 0.55 24 12          -12 16.56 24 12
+//   Both newlines               -12 0.55 24 12          -12 16.56 24 12
+//   Multiple newlines between   -5 0.55 11 28           -5 0.55 11 60
+//   Single 'i'                  -2 0.55 4 12            -1 0.55 2 12
+//   Single '.'                  -2 9.56 4 3             -1 9.56 3 3
+//   "Müller"                    -25 -0.44 49 13         -24 0.55 48 12
+//   "100€"                      -18 0.55 36 12          -17 0.55 35 12
+//   Soccer emoji                -5 0.55 10 12           -9 -1.44 18 17
+//   100 chars clipping          width=1018              width=1010
+//   Zero width frame            -12 0.55 24 12          -5 0.55 10 44
+//   "VfL\nBochum\n1848"         width=63                width=61.5
+//   "A\nBB\nCCC\nDDDD"          width=48                width=46
+//
+// Do not update this .stdout with the Cairo numbers. That would hide the
+// cross-backend rasterizer difference. Fix or normalize the text metrics in
+// the Cairo backend if exact cross-backend output is required.
+//
+//
 // Test CATextLayer edge cases and robustness
 // This test SHOULD find bugs - we want to stress the system
 //

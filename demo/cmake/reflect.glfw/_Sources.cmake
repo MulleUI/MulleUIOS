@@ -12,7 +12,10 @@ endif()
 #
 set( SOURCES
 ../src/CAOpenGLLayer.m
+../src/CGCairoGraphicsContext.m
+../src/CairoOSWindow.m
 ../src/MulleUIOS.m
+../src/UIApplication+Cairo.m
 ../src/UINullWindow+CG.m
 ../src/UINullWindow+MulleUIOS.m
 ../src/UIWindow+CG.m
@@ -27,8 +30,10 @@ src/main-glfw-two-windows.m
 src/main-image-desaturate.m
 src/main-line-nanovg.m
 src/main-nanovg-demo.m
+src/main-offscreen-cg.m
 src/main-opengl.m
 src/main-rect-nanovg.m
+src/main-rotate-triangle.m
 src/main-text-nanovg.m
 )
 

@@ -34,20 +34,35 @@
 //
 #import "import.h"
 
+//
+// Compatibility with MulleCG releases that predate CGRenderStateBoundary.
+// The canonical protocol lives in <MulleCG/CGContext+Render.h>; when that
+// header is current it defines MULLE_CG_RENDER_STATE_BOUNDARY and this
+// fallback is skipped.
+//
+#ifndef MULLE_CG_RENDER_STATE_BOUNDARY
+@protocol CGRenderStateBoundary
+
+@property( assign) BOOL   restoresRenderState;
+
+@end
+#endif
+
+
 @class CAOpenGLLayer;
 
 
 typedef void   CAOpenGLLayerViewPortCallback_t( CAOpenGLLayer *layer, CGContext *context);
 
-@interface CAOpenGLLayer : CGGraphicsLayer
+@interface CAOpenGLLayer : CGGraphicsLayer <CGRenderStateBoundary>
 {
    CGRect   _viewPort;
    CGRect   _scissor;
 @private
    CGRect   _previousViewPort;
-   // if set, GL state is saved on entry and restored after
-   // drawOpenGLInContext: so that the nanovg renderer sees the state it left
-   BOOL     _restoresOpenGLState;
+   // if set, the layer publishes a known GL baseline before and after
+   // drawOpenGLInContext:, preserving only target, viewport and scissor
+   BOOL     _restoresRenderState;
 
    // just needed to draw a default triangle (sigh)
    unsigned int   _program;
@@ -58,18 +73,26 @@ typedef void   CAOpenGLLayerViewPortCallback_t( CAOpenGLLayer *layer, CGContext 
 @property( assign) CAOpenGLLayerViewPortCallback_t  *viewPortDidChangeCallback;
 
 //
-// If YES, the GL state that the layer finds on entry is saved before
-// beginOpenGLWithContext: and restored after endOpenGLWithContext:.
-// drawOpenGLInContext: then sees the state that the previous nanovg
-// flush left behind, exactly as if it had not run at all.
+// The backend-neutral part of the contract lives in MulleCG as
+// CGRenderStateBoundary. The GL meaning of "known state" is this layer's
+// baseline: it is established before drawOpenGLInContext: and again after
+// endOpenGLWithContext:. Only the layer-owned target, viewport and scissor
+// are preserved across the guest.
 //
-// This is the "nanovg BOUNDARY game BOUNDARY nanovg" contract. It costs a
-// glGet* set per frame, which measured as noise (~0.02ms) on a 0.6ms
-// frame, so turn it on for anything that draws with its own pipeline.
+// Context resources (VBOs, VAOs, programs, textures, FBOs) are never lost;
+// only bindings and modes are normalised.
 //
 // Default is NO, which keeps the historical behaviour.
 //
-@property( assign) BOOL   restoresOpenGLState;
+@property( assign) BOOL   restoresRenderState;
+
+//
+// Legacy GL-specific spelling of restoresRenderState. Kept for source
+// compatibility; new code should use restoresRenderState.
+//
+- (void) setRestoresOpenGLState:(BOOL) flag;
+- (BOOL) restoresOpenGLState;
+
 @property( readonly) CGRect                         viewPort;
 @property( readonly) CGRect                         scissor;
 

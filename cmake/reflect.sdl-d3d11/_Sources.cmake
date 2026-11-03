@@ -11,8 +11,13 @@ endif()
 # contents selected with patternfile ??-source--sources
 #
 set( SOURCES
+src/AexOSWindow.m
 src/CAOpenGLLayer.m
+src/CGCairoGraphicsContext.m
+src/CairoOSWindow.m
 src/MulleUIOS.m
+src/UIApplication+Aex.m
+src/UIApplication+Cairo.m
 src/UINullWindow+CG.m
 src/UINullWindow+MulleUIOS.m
 src/UIWindow+CG.m

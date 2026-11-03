@@ -25,6 +25,23 @@ Views in a superview are retained by the hierarchy. Do not `retain`/`release`
 them yourself — just `addSubview:` and `removeFromSuperview`. Extra retains
 create ownership confusion and crash-prone over-releases.
 
+## Keep the game object alive at the owner boundary
+
+Factory methods such as `+gameWithWindow:` return an autoreleased object. Keep
+that object in an owning reference: a `@property( retain) Game *game;` on the
+app/controller, or an explicit `retain` in `main` that is balanced in the
+owner's `-dealloc`.
+
+A `retain` property declared inside `Game.h` only controls what `Game` owns.
+It does not keep `Game` itself alive. Likewise, `userInfo` and layer
+back-pointers are storage; check the actual header before treating them as
+ownership.
+
+MulleObjC default for object properties: use `copy` when the class supports
+`NSCopying`, otherwise `retain`. Use `assign` only for primitives and
+non-retaining relationships. Reference:
+<https://www.mulle-kybernetik.com/de-re-property/attributes.html>
+
 ## Factor out duplicated code into a shared helper
 
 If two methods contain the same logic, extract it into a single helper and
@@ -42,6 +59,13 @@ If a superclass already provides a method (e.g. `+layerWithFrame:`), do not
 redefine it in your subclass unless the override changes behaviour. Redundant
 reimplementations mask the actual class hierarchy and confuse readers.
 
+## Run mulle-sde reflect after file changes
+
+Adding, deleting, or splitting files leaves generated umbrella headers stale
+until `mulle-sde reflect` runs. A clean `mulle-sde check` can still fail at
+runtime with `unknown class` when a declared class has no compiled
+implementation. Run the app after refactors.
+
 ## Sprite textures replicate border pixels when scaled
 
 OpenGL stretches the outermost pixels of a texture when drawing it larger than
@@ -53,6 +77,30 @@ transparent border around your sprite pixel data to avoid fringing.
 `setFrame:` and `frame` round coordinates to integer pixels for crisp UI
 rendering. For sub-pixel game physics and animation, use `rawFrame` /
 `setRawFrame:` instead — these bypass the rounding.
+
+## viewWithFrame: calls initWithFrame:, not init
+
+`+viewWithFrame:` allocates and calls `initWithFrame:`. Put per-view seeding
+(arrays, defaults, caches) in `initWithFrame:` or it may never run.
+
+## Root content view needs an autoresizing mask
+
+A window's root/content view must use `UIViewAutoresizingScaleToFill` or
+`UIViewAutoresizingFlexibleSize`; `UIWindow -setView:` asserts otherwise.
+The template's `GameView` sets it in `initWithFrame:`. If you replace the root
+view, set the same mask in your initializer.
+
+## Reset the context before direct overlay drawing
+
+If you draw a HUD, target zone, or end-screen directly after
+`UIWindowDefaultRenderViews`, call `[context reset]` first. The context still
+carries the last view's render state; without the reset, text and shapes are
+scaled and translated into the wrong place.
+
+## M_PI is not reliably available
+
+Define a local constant (for example `GAME_PI`) instead of assuming `M_PI` is
+visible under this C dialect.
 
 ## Coordinate system is top-left origin, Y-down
 
@@ -98,6 +146,12 @@ Inside `drawInContext:`, use `[self canvas]` for the drawable bounds. Do not
 assume the context size matches the layer frame — transforms and scaling may
 differ.
 
+## drawInContext: is clipped to the layer canvas
+
+A layer cannot draw outside its own bounds. A 56×56 boss view cannot render a
+300px tractor beam. Give oversized effects (beams, trails) their own view and
+layer, sized and positioned each frame.
+
 ## setNeedsDisplay and setNeedsLayout are unnecessary in game frame callbacks
 
 In a game loop that sets
@@ -111,13 +165,22 @@ setting drives the display loop directly. The run loop order is:
 DrawAndSwap → FireTimers → PollEvents(sleep). Timers fire *between* frames,
 not as frame triggers.
 
-## Non-retained mode avoids threading complications
+## Retained vs non-retained: prefer non-retained for games
 
-Games should use `UIWindowStyleMaskNonRetained` (the template default). Retained
-mode spawns a separate render thread, which means objects created in `main` or
-the draw callback live in a different thread's autorelease pool. You'd need
-`MulleObject` or explicit thread-safe patterns to share state. Non-retained
-mode is single-threaded — everything runs on main, no thread boundary to cross.
+Non-retained (`UIWindowStyleMaskNonRetained`) is the template default and the
+simpler game path: single-threaded, with no cross-thread autorelease-pool
+issues. Retained (`UIWindowStyleMaskDefault`) spawns a separate render thread;
+use `MulleObject` or explicit thread-safe patterns if you choose it.
+
+Frame dumping works in all three window modes: volatile/non-retained dumps the
+freshly rendered back buffer before the swap; retained and retained-on-main
+dump the offscreen framebuffer in `refresh`. Use 30 frames because a single
+frame can exit before the PNG is flushed. Do not switch to retained just to
+get a screenshot.
+
+`UIWindowStyleRetainedOnMainThread` is a debugging probe. Frame dumping works
+there too via the same-thread framebuffer path, but prefer the non-retained
+default or plain retained (`UIWindowStyleMaskDefault`) for normal use.
 
 ## UITrackingArea collision detection is for moderate object counts
 

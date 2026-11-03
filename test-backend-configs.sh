@@ -6,7 +6,7 @@
 # the test suite under each config. Run from the MulleUIOS project root.
 #
 # Usage:
-#   ./test-backend-configs.sh [glfw|sdl|sdl-d3d11|all]
+#   ./test-backend-configs.sh [glfw|sdl|sdl-d3d11|cairo|aex-gl|all]
 #
 # Requires: mulle-sde, wine (for windows platform tests)
 #
@@ -82,6 +82,37 @@ run_config()
             || { fail "${config}: linux compile FAILED (see /tmp/test-${config}-linux.log)"; return; }
          return 0
       ;;
+      cairo)
+         grep -q "MulleCGCairo"   "${configfile}" || { fail "${config}: MulleCGCairo missing from config";   return; }
+         grep -q "MulleCGNanovg"  "${configfile}" && { fail "${config}: MulleCGNanovg should not be in cairo"; return; }
+         grep -q "MulleCGNanovgGL" "${configfile}" && { fail "${config}: MulleCGNanovgGL should not be in cairo"; return; }
+         grep -q "MulleGLFW"      "${configfile}" && { fail "${config}: MulleGLFW should not be in cairo";   return; }
+         grep -q "MulleSDL"       "${configfile}" && { fail "${config}: MulleSDL should not be in cairo";    return; }
+         pass "${config}: sourcetree correct"
+         # headless compile check only
+         mulle-sde test --platform linux craft > /tmp/test-${config}-linux.log 2>&1 \
+            && pass "${config}: linux compile OK" \
+            || { fail "${config}: linux compile FAILED (see /tmp/test-${config}-linux.log)"; return; }
+         return 0
+      ;;
+      aex-gl)
+         grep -q "mulle-aex-gl"   "${configfile}" || { fail "${config}: mulle-aex-gl missing from config";   return; }
+         grep -q "MulleCGNanovg"  "${configfile}" || { fail "${config}: MulleCGNanovg missing from config";  return; }
+         grep -q "MulleCGNanovgGL" "${configfile}" || { fail "${config}: MulleCGNanovgGL missing from config"; return; }
+         grep -q "MulleGLFW"      "${configfile}" && { fail "${config}: MulleGLFW should not be in aex-gl";   return; }
+         grep -q "MulleSDL"       "${configfile}" && { fail "${config}: MulleSDL should not be in aex-gl";    return; }
+         grep -q "MulleRCore"     "${configfile}" && { fail "${config}: MulleRCore should not be in aex-gl";  return; }
+         grep -q "MulleCGCairo"   "${configfile}" && { fail "${config}: MulleCGCairo should not be in aex-gl"; return; }
+         pass "${config}: sourcetree correct"
+         # headless compile and run check
+         mulle-sde test --platform linux craft > /tmp/test-${config}-linux.log 2>&1 \
+            && pass "${config}: linux compile OK" \
+            || { fail "${config}: linux compile FAILED (see /tmp/test-${config}-linux.log)"; return; }
+         mulle-sde test --platform linux run >> /tmp/test-${config}-linux.log 2>&1 \
+            && pass "${config}: linux tests OK" \
+            || { fail "${config}: linux tests FAILED (see /tmp/test-${config}-linux.log)"; return; }
+         return 0
+      ;;
    esac
 
    # craft + run for each platform
@@ -121,12 +152,14 @@ case "${CONFIGS}" in
       run_config glfw   "linux windows"
       run_config sdl    "linux windows"
       run_config sdl-d3d11 "linux"
+      run_config cairo  "linux"
+      run_config aex-gl "linux"
    ;;
    glfw|sdl)
       run_config "${CONFIGS}" "linux windows"
    ;;
-   sdl-d3d11)
-      run_config sdl-d3d11 "linux"
+   sdl-d3d11|cairo|aex-gl)
+      run_config "${CONFIGS}" "linux"
    ;;
    config)
       check_error_config
