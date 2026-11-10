@@ -39,6 +39,8 @@
 
 #ifdef HAVE_IMPORT__MULLE_CG_CAIRO
 
+#import <MulleCGCairo/CGCairoContext.h>
+
 typedef struct _cairo   cairo_t;
 
 
@@ -47,7 +49,7 @@ typedef struct _cairo   cairo_t;
 // regular MulleCG API and owns no OS window, GPU resource or presentation
 // machinery. The window backend (CairoOSWindow) only selects it.
 //
-@interface CGCairoGraphicsContext : CGContext
+@interface CGCairoGraphicsContext : CGCairoContext
 {
    struct CGCairoTarget   _target;
    CGPixelSize            _targetSize;

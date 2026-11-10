@@ -13,6 +13,7 @@ if( "$ENV{MULLE_SOURCETREE_CONFIG_NAME}" STREQUAL "aex-gl")
    set_source_files_properties(
       ../src/CAOpenGLLayer.m
       src/main-aex-3d.m
+      src/main-aex-gl-nanovg-filter.m
       PROPERTIES COMPILE_DEFINITIONS "MULLE_CG_HAVE_MODERN_OPENGL=1;MULLE_CG_GLVERSION=2"
                  COMPILE_FLAGS "-include GLES2/gl2.h")
 endif()

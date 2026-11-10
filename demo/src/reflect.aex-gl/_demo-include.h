@@ -16,7 +16,7 @@
 
 // To remove the following dependency (headers and library) completely:
 //   `mulle-sde dependency remove mulle-aex-gl`
-// (Use A21C82C7-9EA0-464D-89CD-5774AAB4B9B2 instead of mulle-aex-gl, if there are duplicate entries)
+// (Use 7B7B82CC-4D03-436A-A58D-DCD75E495325 instead of mulle-aex-gl, if there are duplicate entries)
 //
 // You can tweak the following #include with these commands:
 //    remove #include: `mulle-sde dependency mark mulle-aex-gl no-header`

@@ -43,14 +43,19 @@
 @implementation UIApplication( Cairo)
 
 //
-// There is no native event source in the headless Cairo profile. Sleep for
-// finite timeouts so the event loop does not spin, and return immediately for
-// an infinite wait, which is what the GLFW backend effectively does too.
+// There is no native event source in the headless Cairo profile. Poll at the
+// assumed refresh rate for an infinite timeout, so an idle run loop blocks
+// instead of spinning. Finite timeouts are slept on unchanged.
 //
 - (void) os_waitEventsWithTimeout:(mulle_relativetime_t) timeout
 {
-   if( timeout > 0.0 && ! isinf( timeout))
-      mulle_relativetime_sleep( timeout);
+   if( timeout <= 0.0)
+      return;
+
+   if( isinf( timeout))
+      timeout = UIScreenAssumedRefreshRate;
+
+   mulle_relativetime_sleep( timeout);
 }
 
 

@@ -142,12 +142,6 @@
 }
 
 
-+ (BOOL) supportsAntiAliasing
-{
-   return( NO);
-}
-
-
 //
 // Safety net for hosts without any usable font. The Cairo font category
 // normally supplies a default font, but the window pipeline should not abort
@@ -178,6 +172,51 @@
 - (struct CGBitmap) bitmap
 {
    return( CGCairoTargetGetBitmap( &_target));
+}
+
+
+- (void) flushRender
+{
+   CGCairoTargetFlush( &_target);
+}
+
+
+- (void) barrier
+{
+   [self flushRender];
+}
+
+
+- (struct CGBitmap) framebufferBitmap
+{
+   CGPixelRect   rect;
+
+   rect.origin.x = 0;
+   rect.origin.y = 0;
+   rect.size     = _targetSize;
+
+   return( [self readFramebufferBitmap:rect
+                 framebufferBitmapType:CGFramebufferRGBABytes
+                             allocator:NULL]);
+}
+
+
+- (struct CGBitmap) readFramebufferBitmap:(CGPixelRect) rect
+                    framebufferBitmapType:(CGFramebufferBitmapType) fType
+                                allocator:(struct mulle_allocator *) allocator
+{
+   return( CGCairoTargetReadFramebufferBitmap( &_target,
+                                               _targetSize,
+                                               rect,
+                                               fType,
+                                               allocator));
+}
+
+
+- (void) clearFramebufferBits:(NSUInteger) bits
+                        color:(CGColor) color
+{
+   [self clearFramebufferWithColor:color];
 }
 
 

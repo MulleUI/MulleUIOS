@@ -24,6 +24,7 @@ set( SOURCES
 ../src/UIWindow+MulleUIOS.m
 src/main-aex-3d.m
 src/main-aex-cg.m
+src/main-aex-gl-nanovg-filter.m
 src/main-aex-stroke.m
 src/main-arc-nanovg.m
 src/main-cg-demo.m

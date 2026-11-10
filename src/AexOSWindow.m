@@ -158,6 +158,12 @@ static int   aex_window_init( AexOSWindow *self, int *width, int *height)
 }
 
 
+- (BOOL) haveGraphicsContext
+{
+   return( YES);
+}
+
+
 - (Class) osGraphicsContextClass
 {
    return( [CGContext class]);

@@ -41,6 +41,10 @@
 #import "MulleUIOS.h"
 #import "import-private.h"
 
+#ifdef HAVE_IMPORT__MULLE_CG_CAIRO
+# import "CGCairoGraphicsContext.h"
+#endif
+
 #ifdef HAVE_IMPORT__MULLE_CG
 
 #pragma clang diagnostic ignored "-Wprotocol"
@@ -61,7 +65,11 @@ static struct
 
 + (Class) osGraphicsContextClass
 {
+#ifdef HAVE_IMPORT__MULLE_CG_CAIRO
+   return( ClassStatic.contextClass ? ClassStatic.contextClass : [CGCairoGraphicsContext class]);
+#else
    return( ClassStatic.contextClass ? ClassStatic.contextClass : [CGContext class]);
+#endif
 }
 
 @end
