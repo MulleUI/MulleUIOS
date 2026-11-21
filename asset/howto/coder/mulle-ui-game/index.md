@@ -1,9 +1,12 @@
 <!-- keywords: game, draw-callback, input, mouse, keyboard, polling, CGContext, CGGraphicsLayer, UIView, collision, quadtree, framerate -->
 # MulleUI game development
 
-Use this when building a game on top of MulleUI. Games use a fixed-rate
-rendering loop with a `CGGraphicsLayer` for drawing and `UIView` for input
-handling and collision detection.
+Fixed-step game loop: `UIGame` simulation ticks, CGGraphicsLayer drawing,
+UIView input, quadtree.
+
+Use this when building a game on top of MulleUI. The game template derives from
+`UIGame`, which runs the simulation in fixed ticks and renders the latest state
+with `CGGraphicsLayer` and `UIView` input handling.
 
 ## Prerequisites
 
@@ -42,7 +45,13 @@ mulle-sde api apropos hitTest
 mulle-sde code search UIApplicationRunDrawCallbackHz
 mulle-sde code search mouseLocation
 mulle-sde code search buttonStates
+mulle-sde code symbol --dependencies --methods --scope MulleAudio | grep -i voice
+mulle-sde code symbol --dependencies | grep -i setNeedsDisplay
 ```
+
+Exact symbol lookup is `mulle-sde code symbol --dependencies` (ctags over
+crafted headers; add `--methods`, `--classes`, or `--scope <Class>` to narrow).
+`mulle-sde api apropos` is for topics, not signatures.
 
 ## Architecture guidance
 
@@ -50,6 +59,7 @@ Prefer `CGGraphicsLayer` + `UIView` over a raw draw callback:
 
 | Concern | Use | Why |
 | --- | --- | --- |
+| Simulation | `UIGame` subclass with `updateAtTick:` | Fixed tick, deterministic replay, catch-up |
 | Drawing | `CGGraphicsLayer` subclass with `drawInContext:` | Composable, testable, can be headless-verified |
 | Drawing (raw OpenGL) | `CAOpenGLLayer` with `drawOpenGLInContext:` | Direct GL calls in a layer, viewport/scissor managed |
 | Offscreen | `CGFramebuffer` via `setRendersOffScreen:` | GPU-side render-to-texture, then composite |
@@ -57,12 +67,23 @@ Prefer `CGGraphicsLayer` + `UIView` over a raw draw callback:
 | Collision | `UITrackingArea` + `getTrackingAreasIntersectingRect:areas:maxAreas:` | Quadtree-backed, efficient rect-vs-rect queries |
 | Animation | `CAAnimation` on `CGGraphicsLayer` properties | Interpolation, timing, auto-lifts framerate |
 | Sound | MulleAudio PCM voices | Self-contained, no file dependencies |
-| Scripted input / CI | `UIEventPlayer` + `UIWindowStyleNoDrawing` | Deterministic replay, headless verification |
+| Scripted input / CI | `UIEventPlayer` tick scripts + `UIWindowStyleNoDrawing` | Deterministic replay, headless verification |
+| Tick-loop self test | `mulle-sde run -- --selftest` | Drives `advanceTicks:`/`advanceToTick:` and checks game rules, exits immediately |
+| Scenario state | `mulle-sde run -- --scenario win` | Deterministic `goal`, `win`, or `lose` setup |
 | Simple prototype | `UIApplicationRunDrawCallbackHz` draw callback | Fast to start, but mixes all concerns into one function |
 
 Even for a simple game, consider one `UIView` backed by one `CGGraphicsLayer`.
 This gives you proper input handling and the option to use the view hierarchy's
 quadtree-based hit testing for collision detection between game objects.
+
+Decide the draw path once, before writing gameplay code:
+
+- **Views** — subviews live in `[window contentView]`; set your game view as the
+  content view and add everything there.
+- **Overlay** — `UIGame -drawInContext:` is drawn *after*
+  `UIWindowDefaultRenderViews`, i.e. on top of all views. Use it for HUD,
+  banners, and effects that must cover the whole scene. In the game template,
+  continuous rendering redraws every frame, so `setNeedsDisplay` is not needed.
 
 ## Start with the complete demo
 
@@ -77,20 +98,41 @@ For input-driven paths, read `mulle-sde howto cat mulle-ui-event-replay/coder`.
 It is the supported alternative to temporary game-state cheats for capture,
 rescue, menu, and key-sequence verification.
 
-## Timers: frames vs seconds
+## Simulation ticks
 
-`CGFrameInfo.now` is an absolute timestamp. The template turns it into a
-frame-scaled delta:
+The template derives from `UIGame`. `UIGame` accumulates wall-clock time and
+calls `updateAtTick:` in whole simulation steps. The default step is `1/60`
+second. Live play catches up after a slow frame, while replay and capture step
+exactly one tick at a time.
 
 ```objc
-dtFrames = (now - lastTime) * 60.0;   // ~1.0 at 60 Hz
-seconds  = dtFrames / 60.0;
+- (void) updateAtTick:(uint64_t) tick
+{
+   CGFloat   dtFrames;
+   CGFloat   seconds;
+
+   dtFrames = [self simulationStep] * 60.0;
+   seconds  = [self simulationStep];
+
+   // advance game state with dtFrames or seconds
+}
+
+- (void) drawInContext:(CGContext *) context
+{
+   // read-only drawing; no simulation updates here
+}
 ```
 
-Use `dtFrames` for movement that is expressed in frames, and `seconds` for
-wall-clock timers, cooldowns, fade times, and state durations. Do not mix the
-two. If you see a 2-second timer firing after two frames, it is using
-`dtFrames` where it needs `seconds`.
+Use `dtFrames` for movement expressed in frames and `seconds` for durations.
+Do not read `CGFrameInfo.now` in simulation code. `-resetGame` resets gameplay
+only; it must not reset the tick counter. `-reset` resets both gameplay and the
+simulation clock.
+
+`CGContext` exposes the current simulation values through
+`CGContext+Simulation`: `mulleuiSimulationTick`, `mulleuiSimulationTime`,
+`mulleuiSimulationStep`, and `mulleuiInterpolationAlpha`. Use
+`mulleuiAnimationFactorForTickDuration:` for animation that must repeat on a
+tick boundary instead of the render rate.
 
 ## The draw callback (simple path)
 
@@ -187,8 +229,7 @@ beamView = [TractorBeamView viewWithFrame:beamRect];
    CGPoint   point;
 
    point = [[self window] mouseLocationOutsideOfEventStream];
-   // handle click
-   [self setNeedsDisplay];
+   // handle click; no setNeedsDisplay needed, the game redraws every frame
 }
 
 @end
@@ -219,7 +260,7 @@ view = [GameView viewWithFrame:[window bounds]];
 | `CGContextScale(context, sx, sy)` | `CGContextScale(context, CGVectorMake(sx, sy))` |
 | `CGContextTranslate(context, x, y)` | `CGContextTranslate(context, CGPointMake(x, y))` |
 | `CGContextRotate(context, radians)` | `CGContextRotate(context, turns)` — `CARotation` is turns, positive clockwise |
-| `M_PI` / `M_PI_f` | define a local constant |
+| `M_PI` / `M_PI_f` | use `M_PI_f` from `<mulle-geometry/CGBase.h>` |
 
 `CGColorMakeWithRGBA` asserts if alpha is outside `[0, 1]`. Clamp computed
 alpha before creating the color. Use `mulle-sde code search <name>` to confirm
@@ -450,33 +491,87 @@ mulle-sde check
 mulle-sde craft
 rm -f refresh-image*.png .mulle-refresh-image*-count
 mulle-sde -DUIWindowDebuggingFlags=0x08000000 run \
-   --mulleui-frames 30 --mulleui-trace-off --timeout 60
+   --mulleui-dump-frames 20..50
 ls -t refresh-image*.png | head -1
 ```
 
-- The frame dump works in all three window modes: volatile/non-retained dumps
-  the freshly rendered back buffer before the swap; retained and
-  retained-on-main dump the offscreen framebuffer in `refresh`.
-- One frame can exit before the PNG is flushed. Use 30 frames and inspect the
-  newest non-black frame.
+- For `UIGame` apps, prefer simulation ticks over presented frames. The game
+  template accepts `--mulleui-dump-tick 120` or
+  `--mulleui-dump-ticks 20,60,120` after `--`. It advances to each tick,
+  dispatches due replay events, renders once, writes `tick-N.png`, and exits.
+  `--mulleui-dump-path NAME` and `--mulleui-advance-ticks N` are also
+  executable arguments, so place them after `--` too.
+- `--mulleui-advance-ticks N` advances without rendering before a live run.
+- The frame dump still works for plain apps and all three window modes:
+  volatile/non-retained dumps the freshly rendered back buffer before the swap;
+  retained and retained-on-main dump the offscreen framebuffer in `refresh`.
+- A frame dump selector wins over `UIWindowDebugDumpFrameToFile`. Use
+  `--mulleui-dump-frames 20,40,60,160` for a sparse list; the runner skips to
+  the first frame and stops after the last one. For a singular
+  `--mulleui-dump-frame 20`, add `--mulleui-exit-after-dump` and `-t 0` so the
+  run stops. Agent/vibecoding runs enable the exit-after-dump default and
+  ignore `MULLE_SDE_RUN_TIMEOUT` when a dump selector is present.
+- One frame can exit before the PNG is flushed. Use several frames and inspect
+  the newest non-black frame.
+- Inspect the PNG with the `read` tool. Use ImageMagick for dimensions,
+  statistics, and contact sheets (`identify`, `montage`). Do not depend on PIL
+  being installed. If `chafa` is available, render a quick terminal preview
+  with `chafa -f symbols -s 80x40 refresh-image.png`; treat it as a fast
+  sanity check, not a substitute for inspecting the real image. A black image
+  means the capture failed; it is not an image-decoding problem.
 - For input-driven paths, use `mulle-ui-event-replay/coder` and `UIEventPlayer`
   instead of temporary game-state overrides.
+- Frame counters, absolute vs presented frame numbers, stale dump files, and
+  fast-forward semantics are documented in
+  `mulle-sde howto cat mulle-ui-pure-window/debugger`. In particular,
+  fast-forward never injects input and skips event handling on the retained
+  path, so input-driven spawns do not advance during the skip.
 - If you added, deleted, or split files, run `mulle-sde reflect` before
   `check`. A clean check can still fail at runtime with `unknown class` when a
   declared class has no compiled implementation.
 - Frame numbers continue across runs through `.mulle-refresh-image*-count`.
-  Remove that file when you want a fresh sequence, or dump into a fresh
-  directory for a per-run contact sheet.
+  Remove that file and old `refresh-image*.png` files when you want a fresh
+  sequence, or dump into a fresh directory for a per-run contact sheet.
 - A contact sheet makes long replays practical:
   `montage refresh-image*.png -tile 6x -geometry +2+2 contact.png`.
 
 ## Replay determinism
 
 `UIEventPlayer` makes input timing deterministic; it does not make game
-randomness deterministic. Seed a session RNG once, advance it only from the
-simulation update, and never call `rand()` from `drawInContext:` or other draw
-code. A variable number of draw calls per frame changes RNG consumption and
-makes replays drift.
+randomness deterministic. A replay is only reproducible if every source of
+variation is controlled.
+
+- Seed the session RNG once from a fixed value (constant or environment
+  variable). Never seed with `time(NULL)`.
+- Advance the RNG only from the simulation update. Do not call `rand()` from
+  `drawInContext:`, event handlers, logging, or layout code; every extra call
+  shifts the sequence and makes replays drift.
+- Do not read wall-clock time in simulation logic. Use the simulated frame time
+  or delta that the application provides.
+- Use tick-stamped replay scripts (`tick 120 keyDown key=Space`) with
+  `UIGame` and `--mulleui-dump-tick`. Tick replay does not use `NSTimer`, and
+  events due during `--mulleui-advance-ticks` or a capture are dispatched at
+  the exact tick boundary.
+- Do not combine tick replay with the frame-based `--mulleui-fast-forward` or
+  `--mulleui-dump-frames` options. Use tick capture instead.
+- To reach a nontrivial state, add an explicit app test mode that installs a
+  deterministic scenario or spawn table (for example via
+  `-DMYGAME_TEST_SCENARIO=capture`). Do not add temporary forced-sequence hooks
+  to the game source. If you use a temporary hook, remove it and rebuild before
+  the final verification.
+- The template's `--selftest` is a direct headless test mode. It drives the
+  real fixed-tick loop with `-advanceTicks:` / `-advanceToTick:` and checks
+  movement, bounds, scoring, win, restart, and scenarios. Make sure it exits
+  immediately; use `--replay` for input-driven paths.
+- Keep `mulle-sde` options before `--`; everything after `--` goes to the
+  executable:
+
+  ```bash
+  mulle-sde run --timeout 90 -- --replay
+  ```
+
+See `mulle-ui-event-replay/coder` for the event script format and headless
+recipe.
 
 ## Property forwarding: View exposes Layer properties
 
@@ -531,9 +626,8 @@ Rules:
   Omitting it produces a runtime unrecognized-selector failure, not a compile
   error.
 - Works with all scalar types: `BOOL`, `int`, `CGFloat`, `CGColor`, etc.
-- `setNeedsDisplay` is NOT automatic. If changing the property should trigger
-  a redraw, override the setter on the layer side, or call
-  `[view setNeedsDisplay]` from game code after setting the property.
+- `setNeedsDisplay` is a `UIView` method (not on `CGGraphicsLayer`), and in
+  continuous-render game mode it is unnecessary: the frame redraws every time.
 - Do not use generic property names (`type`, `state`, `mode`). They collide
   with runtime selectors such as `-[UIMouseTrackingEvent setType:]` and
   `-[CGContextBase setState:]`. Prefix them: `alienType`, `bossState`,

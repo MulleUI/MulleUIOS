@@ -1,6 +1,8 @@
 <!-- keywords: debugger, mulle-uios, UIWindow, UINullWindow, CAOpenGLLayer, CATextLayer, CGContext, headless -->
 # mulle-uios
 
+OS-binding failure? Check backend, offscreen context, GL bracket, text.
+
 Use this when a failure crosses the local OS-binding layer instead of living entirely in upstream MulleUI or MulleGraphics. The recurring debugger surfaces here are backend selection on `UIWindow`/`UINullWindow`, hidden or offscreen context creation, `CAOpenGLLayer`'s explicit GL bracket, and `CATextLayer` paths that are intentionally testable without a real window.
 
 ## Understand first
@@ -19,7 +21,7 @@ mulle-sde code search processOneFrame
 
 ## Local references
 
-- `asset/dox/TOC.md`
+- `asset/dox/api/toc/index.md`
 - `src/MulleUIOS.h`
 - `src/MulleObjCDeps+MulleUIOS.h`
 - `src/UIWindow+MulleUIOS.m`

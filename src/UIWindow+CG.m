@@ -72,6 +72,16 @@ static struct
 #endif
 }
 
+
+//
+// No-draw context for fast-forwarding: the whole draw sequence runs, nothing
+// is rasterized.
+//
+- (Class) osNullGraphicsContextClass
+{
+   return( [CGNullContext class]);
+}
+
 @end
 
 #endif

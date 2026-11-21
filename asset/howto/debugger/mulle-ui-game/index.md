@@ -1,6 +1,8 @@
 <!-- keywords: debugger, game, nothing renders, framerate, silent, UIWindowFrameRateAsync, black screen -->
 # MulleUI game debugging
 
+Builds but won't draw, animate, or respond? Check framerate first.
+
 Use this when a game builds but does not render, animate, or respond to input.
 
 ## Understand first

@@ -1,6 +1,8 @@
 <!-- keywords: mulle-uios, UIWindow, UIView, CALayer, CATextLayer, CAOpenGLLayer, CGContext, CGLayer, CGImage -->
 # mulle-uios
 
+Where UIWindow, CALayer rendering, and CoreGraphics meet the OS.
+
 Use this when you are changing exported MulleUIOS code rather than a single backend demo. The local coding surface is split across three recurring families: `UIWindow`/`UIView` composition, `CALayer`-based rendering (`CATextLayer`, `CAOpenGLLayer`), and CoreGraphics surfaces (`CGContext`, `CGLayer`, `CGImage`) that show up in demos and leak tests.
 
 ## Understand first
@@ -19,7 +21,7 @@ mulle-sde code search CGContext
 ## Local references
 
 - `README.md`
-- `asset/dox/TOC.md`
+- `asset/dox/api/toc/index.md`
 - `src/MulleUIOS.h`
 - `src/MulleObjCDeps+MulleUIOS.h`
 - `src/UIWindow.h`

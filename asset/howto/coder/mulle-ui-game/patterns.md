@@ -172,7 +172,7 @@ on focus regain. Up to 32 simultaneous keys are tracked.
 
    point = [self convertPoint:[event locationInWindow] fromView:nil];
    // point is now in view-local coordinates
-   [self setNeedsDisplay];
+   // no setNeedsDisplay: the game redraws every frame
 }
 
 - (UIInputEvent *) keyDown:(UIKeyboardEvent *) event
@@ -447,6 +447,26 @@ mulle-sde run -- --replay
 ```
 
 It moves the player in a square and plays a Space keypress, then terminates.
+
+The same template also includes a headless logic smoke test:
+
+```bash
+mulle-sde run -- --selftest
+```
+
+It checks movement, bounds, scoring, win, and restart, prints
+`GAME SELFTEST: PASS`, and exits immediately. Extend those checks instead of
+inventing a new `--selftest` flag in the game source.
+
+Use the built-in scenarios to reach a visual state without editing the game:
+
+```bash
+mulle-sde run --timeout 20 --mulleui-dump-frame 20 -- --scenario goal
+mulle-sde run --timeout 20 --mulleui-dump-frame 5 -- --scenario win
+mulle-sde run --timeout 20 --mulleui-dump-frame 5 -- --scenario lose
+```
+
+Available scenarios are `default`, `goal`, `win`, and `lose`.
 
 ```objc
 #import "import-private.h"

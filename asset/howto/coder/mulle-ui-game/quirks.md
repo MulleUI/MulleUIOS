@@ -97,10 +97,12 @@ If you draw a HUD, target zone, or end-screen directly after
 carries the last view's render state; without the reset, text and shapes are
 scaled and translated into the wrong place.
 
-## M_PI is not reliably available
+## Use M_PI_f, not a local constant
 
-Define a local constant (for example `GAME_PI`) instead of assuming `M_PI` is
-visible under this C dialect.
+`M_PI` is not ISO C and is not guaranteed by `<math.h>`. The geometry headers
+define `M_PI_f`, `M_PI_2f`, and `M_PI` in `<mulle-geometry/CGBase.h>`. Include
+that header if it is not already visible and use `M_PI_f`. Do not add a
+`GAME_PI` constant.
 
 ## Coordinate system is top-left origin, Y-down
 
@@ -152,11 +154,16 @@ A layer cannot draw outside its own bounds. A 56×56 boss view cannot render a
 300px tractor beam. Give oversized effects (beams, trails) their own view and
 layer, sized and positioned each frame.
 
-## setNeedsDisplay and setNeedsLayout are unnecessary in game frame callbacks
+## setNeedsDisplay and setNeedsLayout are not needed in games
 
 In a game loop that sets
 `displayBits |= UIWindowDisplayNeedsLayout|UIWindowDisplayNeedsRedraw` in the
-frame callback, all layers are relayouted and redrawn every frame.
+frame callback, all layers are relayouted and redrawn every frame. Do not call
+`setNeedsDisplay`; it is obsolete here.
+
+`setNeedsDisplay` is a `UIView` method, not a `CGGraphicsLayer` method, and in
+continuous-render game mode it is a no-op — the frame already redraws
+everything.
 
 ## No NSTimer in game loops
 

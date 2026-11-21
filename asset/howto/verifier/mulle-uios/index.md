@@ -1,6 +1,8 @@
 <!-- keywords: headless, offscreen, UINullWindow, CGContext, CAOpenGLLayer, CATextLayer -->
 # mulle-uios
 
+No trace switch: verify headless paths, backend overrides, demos.
+
 Use this when you need to verify app code that crosses MulleUIOS's local OS-binding layer. No dedicated `MULLE_UIOS_*` trace surface showed up in the public headers or local docs; the repository-specific verifier delta is the supported headless/offscreen paths, backend-class overrides on `UIWindow` and `UINullWindow`, and small demos/tests that isolate each rendering family.
 
 ## Understand first
@@ -18,7 +20,7 @@ mulle-sde code search processOneFrame
 
 ## Local references
 
-- `asset/dox/TOC.md`
+- `asset/dox/api/toc/index.md`
 - `asset/dox/RENDERING-SYSTEM.md`
 - `src/MulleUIOS.h`
 - `src/UIWindow+MulleUIOS.m`
