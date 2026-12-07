@@ -1,8 +1,8 @@
-      { @selector( MulleObjCDeps), @selector( MulleCGNanovg) },      // 3c20656f;MulleObjCDeps;6471ffd5;MulleCGNanovg
       { @selector( MulleObjCDeps), @selector( MulleCGNanovgGL) },      // 3c20656f;MulleObjCDeps;7be2fa6d;MulleCGNanovgGL
       { @selector( MulleObjCDeps), @selector( MulleUICore) },      // 3c20656f;MulleObjCDeps;d6784bfe;MulleUICore
+      { @selector( AexOSWindow), MULLE_OBJC_NO_CATEGORYID },      // 06793cbf;AexOSWindow;;
       { @selector( CAOpenGLLayer), MULLE_OBJC_NO_CATEGORYID },      // bdc0ca3d;CAOpenGLLayer;;
-      { @selector( UIApplication), @selector( Aex) },      // aex;UIApplication;Aex
+      { @selector( UIApplication), @selector( Aex) },      // 48c8c9b2;UIApplication;7c759098;Aex
       { @selector( UINullOSWindow), @selector( CG) },      // 9f4224c1;UINullOSWindow;9da17ef7;CG
       { @selector( UINullWindow), @selector( OSWindowCG) },      // d7aa7e24;UINullWindow;a531a714;OSWindowCG
       { @selector( UINullWindow), @selector( OSWindowMulleUIOS) },      // d7aa7e24;UINullWindow;5f10e28e;OSWindowMulleUIOS

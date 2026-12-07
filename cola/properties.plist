@@ -16,6 +16,14 @@
       {
          description="Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.";
          domain="github";
+         name="mulle-aex-gl";
+         repo="mulle-aex-gl";
+         url="https://github.com/MulleUI/mulle-aex-gl";
+         user="MulleUI";
+      },
+      {
+         description="Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.";
+         domain="github";
          name="MulleUICore";
          repo="MulleUICore";
          url="https://github.com/MulleUI/MulleUICore";
@@ -24,25 +32,9 @@
       {
          description="Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.";
          domain="github";
-         name="MulleCGNanovg";
-         repo="MulleCGNanovg";
-         url="https://github.com/MulleUI/MulleCGNanovg";
-         user="MulleUI";
-      },
-      {
-         description="Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.";
-         domain="github";
          name="MulleCGNanovgGL";
          repo="MulleCGNanovgGL";
          url="https://github.com/MulleUI/MulleCGNanovgGL";
-         user="MulleUI";
-      },
-      {
-         description="Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.";
-         domain="github";
-         name="MulleGLFW";
-         repo="MulleGLFW";
-         url="https://github.com/MulleUI/MulleGLFW";
          user="MulleUI";
       },
       {

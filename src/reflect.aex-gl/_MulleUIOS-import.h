@@ -27,21 +27,6 @@
 #import <MulleUICore/MulleUICore.h>   // MulleUICore
 
 // To remove the following dependency (headers and library) completely:
-//   `mulle-sde dependency remove MulleCGNanovg`
-// (Use E8A16ED4-4010-4438-B1BF-65A3342CD48B instead of MulleCGNanovg, if there are duplicate entries)
-//
-// You can tweak the following #import with these commands:
-//    remove #import      : `mulle-sde dependency mark MulleCGNanovg no-header`
-//    rename              : `mulle-sde dependency|library set MulleCGNanovg include whatever.h`
-//    reorder             : `mulle-sde dependency move MulleCGNanovg <up|down>`
-//    toggle objc         : `mulle-sde dependency mark MulleCGNanovg [no-]import`
-//    toggle public       : `mulle-sde dependency mark MulleCGNanovg [no-]public`
-//    toggle optional     : `mulle-sde dependency mark MulleCGNanovg [no-]require`
-//    remove for platform : `mulle-sde dependency mark MulleCGNanovg no-platform-<uname>`
-//        (use `mulle-sourcetree-to-c --unames` to list known values)
-#import <MulleCGNanovg/MulleCGNanovg.h>   // MulleCGNanovg
-
-// To remove the following dependency (headers and library) completely:
 //   `mulle-sde dependency remove MulleCGNanovgGL`
 // (Use 4617789F-4D28-458A-A439-75A77AC5ABF1 instead of MulleCGNanovgGL, if there are duplicate entries)
 //
