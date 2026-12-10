@@ -323,24 +323,6 @@ export MULLE_UI_WINDOW_BRANCH="prerelease"
 
 
 #
-# dlfcn-win32 nodetype: ${DLFCN__WIN32_NODETYPE:-tar}
-#
-export DLFCN__WIN32_NODETYPE="git"
-
-
-#
-# dlfcn-win32 url: ${DLFCN__WIN32_URL:-https://github.com/mulle-core/dlfcn-win32/archive/refs/tags/${MULLE_TAG}.tar.gz}
-#
-export DLFCN__WIN32_URL="https://github.com/mulle-core/dlfcn-win32.git"
-
-
-#
-# dlfcn-win32 branch: ${DLFCN__WIN32_BRANCH}
-#
-export DLFCN__WIN32_BRANCH="prerelease"
-
-
-#
 # freetype nodetype: ${FREETYPE_NODETYPE:-tar}
 #
 export FREETYPE_NODETYPE="git"
@@ -356,24 +338,6 @@ export FREETYPE_URL="https://github.com/MulleUI/freetype.git"
 # freetype branch: ${FREETYPE_BRANCH}
 #
 export FREETYPE_BRANCH="prerelease"
-
-
-#
-# libbacktrace nodetype: ${LIBBACKTRACE_NODETYPE:-tar}
-#
-export LIBBACKTRACE_NODETYPE="git"
-
-
-#
-# libbacktrace url: ${LIBBACKTRACE_URL:-https://github.com/mulle-core/libbacktrace/archive/${MULLE_TAG}.tar.gz}
-#
-export LIBBACKTRACE_URL="https://github.com/mulle-core/libbacktrace.git"
-
-
-#
-# libbacktrace branch: ${LIBBACKTRACE_BRANCH}
-#
-export LIBBACKTRACE_BRANCH="prerelease"
 
 
 #
@@ -482,6 +446,42 @@ export MULLE__CORE_URL="https://github.com/mulle-core/mulle-core.git"
 # mulle-core branch: ${MULLE__CORE_BRANCH}
 #
 export MULLE__CORE_BRANCH="prerelease"
+
+
+#
+# mulle-cpp-engine nodetype: ${MULLE__CPP__ENGINE_NODETYPE:-tar}
+#
+export MULLE__CPP__ENGINE_NODETYPE="git"
+
+
+#
+# mulle-cpp-engine url: ${MULLE__CPP__ENGINE_URL:-https://github.com/mulle-cc/mulle-cpp-engine/archive/${MULLE_TAG}.tar.gz}
+#
+export MULLE__CPP__ENGINE_URL="https://github.com/mulle-cc/mulle-cpp-engine.git"
+
+
+#
+# mulle-cpp-engine branch: ${MULLE__CPP__ENGINE_BRANCH}
+#
+export MULLE__CPP__ENGINE_BRANCH="prerelease"
+
+
+#
+# mulle-cpp-lexer nodetype: ${MULLE__CPP__LEXER_NODETYPE:-tar}
+#
+export MULLE__CPP__LEXER_NODETYPE="git"
+
+
+#
+# mulle-cpp-lexer url: ${MULLE__CPP__LEXER_URL:-https://github.com/mulle-cc/mulle-cpp-lexer/archive/${MULLE_TAG}.tar.gz}
+#
+export MULLE__CPP__LEXER_URL="https://github.com/mulle-cc/mulle-cpp-lexer.git"
+
+
+#
+# mulle-cpp-lexer branch: ${MULLE__CPP__LEXER_BRANCH}
+#
+export MULLE__CPP__LEXER_BRANCH="prerelease"
 
 
 #
