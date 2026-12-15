@@ -323,6 +323,24 @@ export MULLE_UI_WINDOW_BRANCH="prerelease"
 
 
 #
+# dlfcn-win32 nodetype: ${DLFCN__WIN32_NODETYPE:-tar}
+#
+export DLFCN__WIN32_NODETYPE="git"
+
+
+#
+# dlfcn-win32 url: ${DLFCN__WIN32_URL:-https://github.com/mulle-core/dlfcn-win32/archive/refs/tags/${MULLE_TAG}.tar.gz}
+#
+export DLFCN__WIN32_URL="https://github.com/mulle-core/dlfcn-win32.git"
+
+
+#
+# dlfcn-win32 branch: ${DLFCN__WIN32_BRANCH}
+#
+export DLFCN__WIN32_BRANCH="prerelease"
+
+
+#
 # freetype nodetype: ${FREETYPE_NODETYPE:-tar}
 #
 export FREETYPE_NODETYPE="git"

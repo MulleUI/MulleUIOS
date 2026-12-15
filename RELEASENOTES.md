@@ -1,6 +1,7 @@
 ## 0.2.0
 
 
+
 * document the headless CPU **Cairo** backend (`CairoOSWindow`, `CGCairoGraphicsContext`): draws through the normal MulleCG API into a Cairo image surface and writes PNG screenshots via `writePNGUTF8String:` / `writeScreenshotToPNGUTF8String:`
 * document the headless software-GL **aex-gl** backend (`AexOSWindow`), which initializes a software GLES2 framebuffer and presents through the regular MulleCG/NanoVG pipeline
 * document the expanded build-time configs: `cairo`, `osmesa`, `aex-gl`, `sdl-aex-gl` alongside the existing `glfw`, `sdl`, `sdl-d3d11`, `glfw-metal`
